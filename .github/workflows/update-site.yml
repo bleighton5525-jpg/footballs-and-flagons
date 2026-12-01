@@ -4,9 +4,10 @@ name: Update and publish site
 
 on:
   schedule:
-    # 10:00 UTC = 5 a.m. Central (CDT), 4 a.m. after clocks fall back
-    - cron: "0 10 * * 2"   # Tuesday: last week's results
-    - cron: "0 10 * * 4"   # Thursday: refreshed lineups and projections before kickoff
+    # 10:23 UTC = 4:23 a.m. Central (CST), 5:23 a.m. in daylight time. GitHub delays jobs set for
+    # the top of the hour the most, so these run at an off-peak minute.
+    - cron: "23 10 * * 2"   # Tuesday: last week's results
+    - cron: "23 10 * * 4"   # Thursday: refreshed lineups and projections before kickoff
   push:
     branches: [main]
   workflow_dispatch:
