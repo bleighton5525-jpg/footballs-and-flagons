@@ -506,6 +506,8 @@
 
     /* Home page, playoffs mode: brackets and résumés in the wide column, scoring champion and rule changes on the right */
     $("homeReg").hidden = true; $("homePo").hidden = false; $("homePR").closest(".panel").hidden = true; $("hpScorePanel").hidden = false;
+    $("homeRule").closest(".panel").hidden = true; $("hpRemPanel").hidden = false;
+    $("hpRem").innerHTML = (CT.playoffReminders || []).map(r => `<li>${esc(r)}</li>`).join("");
     const hG = resolve(PO), hC = resolve(CO);
     bracket($("hpBkPo"), "po", hG, curWeek(hG));
     bracket($("hpBkCo"), "co", hC, curWeek(hC));

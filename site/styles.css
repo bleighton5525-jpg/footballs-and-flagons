@@ -377,3 +377,8 @@ footer .in{max-width:1180px;margin:0 auto;padding:24px 16px;display:flex;justify
 /* brackets size themselves to their panel: tighter rows when the panel is narrow (e.g. Home's main column) */
 .po .bkp{container-type:inline-size}
 @container (max-width:860px){.po .pts.p .pl{display:none}.po .row{gap:6px;padding-inline:8px}.po .tree{grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr) 20px minmax(0,1fr)}}
+
+.hp-rem{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.hp-rem li{position:relative;padding-left:18px;font-size:14px;line-height:1.5}
+.hp-rem li::before{content:"";position:absolute;left:2px;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.hp-more{color:var(--gold-d);font-weight:700;font-size:13px}

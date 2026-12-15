@@ -237,5 +237,11 @@
         ]
       ]
     }
+  ],
+  "_playoffReminders": "Shown on the Home page in place of Latest rule changes while the playoffs are on.",
+  "playoffReminders": [
+    "FAAB budgets have been reset to $100.",
+    "The Tropny winner gets to choose 5th in next year's draft slot selection.",
+    "Teams that face each other twice in the postseason are decided by their combined score across both games."
   ]
 }
