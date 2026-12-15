@@ -22,6 +22,7 @@
     <nav id="nav">
       <a href="#home">Home</a>
       <a href="#season">Season</a>
+      <a href="#playoffs" id="navPlayoffs" hidden>Playoffs</a>
       <a href="#power">Power Rankings</a>
       <a href="#records">League Record Books</a>
       <a href="#h2h">Head-to-Head</a>
@@ -71,6 +72,33 @@
         <div class="panel"><div class="phd"><h3>Race for the 6th seed</h3><span>All teams outside the top 5, ranked by points scored</span></div><div class="tw"><table id="poSix"></table></div></div>
       </div>
     </div>
+  </section>
+
+  <section class="view po" data-view="playoffs" hidden>
+    <div class="phead"><div><div class="eyebrow" id="poEyebrow"></div><h2>Playoffs</h2><p class="sub" id="poIntro"></p></div></div>
+    <div class="tabs" role="tablist" aria-label="Brackets">
+      <button role="tab" id="po-t-po" aria-selected="true">Playoffs</button>
+      <button role="tab" id="po-t-co" aria-selected="false">Consolation</button>
+    </div>
+    <section class="panel" aria-labelledby="poBkTitle">
+      <div class="phd"><h3 id="poBkTitle"></h3><span id="poBkSub"></span></div>
+      <div class="desk" id="poDesk"></div>
+      <div class="mob">
+        <div class="mnav"><button id="poPrev" aria-label="Previous round">◀</button><div id="poLabel"></div><button id="poNext" aria-label="Next round">▶</button></div>
+        <div class="car" id="poCar"></div>
+        <div class="dots" id="poDots"></div>
+      </div>
+    </section>
+    <section class="sec" aria-labelledby="poMuTitle">
+      <div class="sec-head"><h3 id="poMuTitle"></h3><div class="seg" role="group" aria-label="Week" id="poWkSeg"></div></div>
+      <p class="byes" id="poByes"></p>
+      <div class="cards" id="poCards"></div>
+    </section>
+    <section class="sec" id="poResumes" aria-labelledby="poPsTitle">
+      <div class="sec-head"><h3 id="poPsTitle">Postseason résumés</h3></div>
+      <div class="panel"><div class="tw"><table id="poPs"></table></div></div>
+      <p class="legend">This year's playoff teams, in seed order. Playoff record counts only championship-bracket games since 2019, the ones that can win you a title. 3rd-, 5th- and other placement games aren't included. Gold marks the best in this year's field.</p>
+    </section>
   </section>
 
   <section class="view" data-view="power" hidden>

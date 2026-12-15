@@ -430,6 +430,48 @@ def main():
                       for i, x in enumerate(pr_now)],
         }
 
+    # ----- playoffs: the latest season, once its regular season is over -----
+    playoffs = None
+    reg_games = [g for g in cur["games"] if g["tier"] == "NONE" and g["bt"] is not None]
+    if reg_games and all(g["done"] for g in reg_games):
+        rec = reg_records(cur)
+        seeds = seed_teams(cur, rec, playoff_format(current)["seeding"])
+        field = len(seeds)
+        for i, tid in enumerate(t for t in sorted(cur["teams"], key=by_record(rec)) if t not in seeds):
+            seeds[tid] = field + 1 + i  # consolation seeds follow record, points for breaking ties
+        proj_file = RAW / f"{current}_projections.json"
+        proj = json.loads(proj_file.read_text()) if proj_file.exists() else None
+        po_weeks = list(range(cur["regWeeks"] + 1, cur["regWeeks"] + 4))
+
+        def projected(tid, week):
+            players = (proj or {}).get("teams", {}).get(str(tid))
+            if not players or not any(str(week) in p["proj"] for p in players.values()):
+                return None
+            if proj["currentWeek"] == week:  # lineups in the file were set for this week
+                return round(sum(p["proj"].get(str(week), 0) for p in players.values() if p["slot"] not in (20, 21)), 1)
+            slot_counts = {int(k): v for k, v in proj["lineupSlotCounts"].items() if int(k) not in (20, 21)}
+            return round(best_lineup_points({k: p for k, p in players.items() if p["slot"] != 21}, week, slot_counts), 1)
+
+        # postseason résumés count championship-bracket games only (no 3rd, 5th or other placement games)
+        bracket = defaultdict(lambda: [0, 0])
+        for y in completed:
+            for g in seasons[y]["games"]:
+                if g["tier"] == "WINNERS_BRACKET" and g["done"] and g["bt"] is not None:
+                    for me, my, opp in ((g["a"], g["as"], g["bs"]), (g["b"], g["bs"], g["as"])):
+                        bracket[me][0 if my > opp else 1] += 1
+        teams = cur["teams"]
+        playoffs = {
+            "year": current, "weeks": po_weeks, "fieldSize": field, "projLineupsWeek": (proj or {}).get("currentWeek"),
+            "teams": [{"owner": teams[t]["owner"], "team": teams[t]["team"], "div": teams[t]["div"], "seed": s,
+                       "w": rec[t]["w"], "l": rec[t]["l"], "t": rec[t]["t"], "pf": rec[t]["pf"]}
+                      for t, s in sorted(seeds.items(), key=lambda kv: kv[1])],
+            "proj": {teams[t]["owner"]: {str(w): projected(t, w) for w in po_weeks} for t in teams},
+            "resumes": [{"owner": a["owner"], "szn": a["szn"], "ch": a["ch"], "ca": a["ca"], "po": a["po"],
+                         "w": bracket[a["owner"]][0], "l": bracket[a["owner"]][1],
+                         "titles": sorted(r["y"] for r in rec_champ if r["owner"] == a["owner"])}
+                        for a in all_time if a["owner"] in {t["owner"] for t in teams.values()}],
+        }
+
     # ----- head-to-head game log (completed matchups, byes excluded) -----
     h2h = [[g["y"], g["wk"], "R" if g["tier"] == "NONE" else "P" if g["tier"].startswith("WINNERS") else "C",
             g["a"], g["as"], g["b"], g["bs"]] + ([g["note"]] if g.get("note") else [])
@@ -438,7 +480,7 @@ def main():
     out = {
         "generated": datetime.now(timezone.utc).isoformat(timespec="minutes"),
         "firstSeason": FIRST, "completedThrough": max(completed) if completed else None,
-        "owners": owners, "current": cs, "seasons": season_out, "records": records,
+        "owners": owners, "current": cs, "playoffs": playoffs, "seasons": season_out, "records": records,
         "allTime": all_time, "games": h2h, "content": CONTENT,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)

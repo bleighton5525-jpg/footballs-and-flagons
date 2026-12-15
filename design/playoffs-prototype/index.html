@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playoffs tab prototype</title>
+<meta name="claude:search" content="Interactive prototype of a fantasy football league's Playoffs page. It shows a six-team playoff bracket and a consolation ladder, matchup cards with projected scores and head-to-head history, and a table of each owner's postseason record. On phones the bracket shows one round at a time with arrows; a control lets you preview later rounds with simulated results.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Roboto+Condensed:wght@500;700&family=Roboto:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--nav:#1c1d21;--nav2:#26272c;--navtext:#e9e6df;--page:#fff;--band:#f4f2ee;--warm:#f7f4ee;--ink:#1f1f22;--muted:#5f5d58;--line:#e3e0da;--gold:#c9a13b;--gold-d:#a7832a;--gold-bg:#faf3df;--green:#2e7d4f;--red:#b3261e;
+  --display:"Cinzel",Georgia,serif;--ui:"Roboto Condensed","Arial Narrow",sans-serif;--body:"Roboto",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 var(--body);overflow-x:clip}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.note{background:var(--gold-bg);border-bottom:1px solid #ead9a8;font-size:13px;color:#5c4a12;padding:9px 16px;text-align:center}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:16px}
+
+/* site header (replica) */
+header{background:var(--nav);color:var(--navtext);border-bottom:3px solid var(--gold)}
+header .wrap{display:flex;align-items:center;gap:24px;height:60px}
+.brand{font:800 17px var(--display);white-space:nowrap}
+nav{display:flex;gap:2px;margin-left:auto;overflow-x:auto}
+nav span{font:700 13px/1 var(--ui);letter-spacing:.06em;text-transform:uppercase;padding:22px 10px 19px;color:#cfcbc2;border-bottom:3px solid transparent;margin-bottom:-3px;white-space:nowrap}
+nav span.on{color:#fff;border-color:var(--gold)}
+@media(max-width:900px){nav{display:none}}
+
+main{padding-block:28px 56px}
+.eyebrow{font:700 12px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--gold-d)}
+h2{font:700 clamp(26px,3.4vw,34px)/1.1 var(--display);margin:8px 0 0}
+h3{font:700 14px/1.2 var(--ui);letter-spacing:.1em;text-transform:uppercase;margin:0}
+.sub{color:var(--muted);margin:6px 0 0;font-size:14px}
+.phead{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:20px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 18px;overflow-x:auto}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:12px 16px;font:700 14px var(--ui);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--gold)}
+
+/* testing control */
+.sim{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:var(--band);border:1px dashed #cfc8b8;border-radius:6px;padding:10px 12px;margin-bottom:20px;font-size:13px;color:var(--muted)}
+.sim b{font:700 12px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid #cfcac0;border-radius:4px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:9px 12px;min-height:40px;font:700 12px var(--ui);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);cursor:pointer}
+.seg button+button{border-left:1px solid #cfcac0}
+.seg button[aria-pressed=true]{background:var(--gold);color:#1a1405}
+
+/* bracket */
+.panel{border:1px solid var(--line);border-radius:8px;background:#fff}
+.bk-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--band);border-radius:8px 8px 0 0}
+.bk-head span{font-size:13px;color:var(--muted)}
+.desk{padding:18px 16px 20px}
+.tree{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr) 28px minmax(0,1fr);grid-template-rows:repeat(4,auto);row-gap:12px}
+.rh{grid-row:1;font:700 11px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding-bottom:2px}
+.cell{display:flex;align-items:center}
+.cell>*{width:100%}
+.conn{position:relative}
+.conn i{position:absolute;top:25%;bottom:25%;left:0;width:50%;border:2px solid #cfc8b8;border-left:0;border-radius:0 6px 6px 0}
+.conn i::after{content:"";position:absolute;left:100%;top:50%;width:100%;border-top:2px solid #cfc8b8}
+.place{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.place h4,.lad h4{margin:0 0 8px;font:700 11px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.lad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.lad .col{display:grid;gap:12px;align-content:start}
+
+.g{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:6px;padding:0;cursor:pointer;overflow:hidden}
+.g:hover{border-color:#cfc8b8;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.g.now{border-color:var(--gold)}
+.gl{display:flex;justify-content:space-between;gap:8px;font:700 10.5px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--band);padding:5px 10px;border-bottom:1px solid var(--line)}
+.gl em{font-style:normal;color:var(--gold-d)}
+.g.final .gl{background:var(--nav);color:#e9e6df}
+.g.final .gl em{color:var(--gold)}
+.row{display:grid;grid-template-columns:20px 24px minmax(0,1fr) auto;align-items:center;gap:8px;padding:7px 10px;font-size:14px}
+.row+.row{border-top:1px solid var(--line)}
+.sd{font:700 12px var(--ui);color:var(--muted);text-align:center}
+.cr{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 9.5px var(--ui);color:#fff}
+.nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.pts{font:700 14px var(--ui);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pts.p{font-weight:500;color:var(--muted);font-size:12.5px}
+.row.w{background:#f3f8f4}.row.w .nm{font-weight:700}
+.row.l .nm,.row.l .pts{color:#9c978d}
+.row.tbd .nm{color:#9c978d;font-style:italic;font-weight:400}
+.row .tag{font:700 10px var(--ui);letter-spacing:.06em;text-transform:uppercase;color:var(--gold-d);margin-left:6px}
+.bye{border-style:dashed}
+.bye .row{padding-block:10px}
+
+/* mobile round carousel */
+.mob{display:none}
+.mnav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.mnav button{width:44px;height:44px;border:1px solid #cfcac0;border-radius:6px;background:#fff;font-size:16px;cursor:pointer}
+.mnav button:disabled{opacity:.35;cursor:default}
+.mnav div{text-align:center}
+.mnav b{display:block;font:700 15px var(--ui);letter-spacing:.06em;text-transform:uppercase}
+.mnav small{color:var(--muted);font-size:12px}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.car::-webkit-scrollbar{display:none}
+.rd{flex:0 0 100%;scroll-snap-align:start;display:grid;gap:12px;align-content:start;padding:14px 12px 16px}
+.rd h4{margin:6px 0 -4px;font:700 11px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.dots{display:flex;justify-content:center;gap:6px;padding:0 0 12px}
+.dots i{width:7px;height:7px;border-radius:50%;background:#d8d3c8}.dots i.on{background:var(--gold-d)}
+@media(max-width:760px){.desk{display:none}.mob{display:block}}
+
+/* matchup cards */
+.sec{margin-top:32px}
+.sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px;margin-bottom:12px}
+.byes{font-size:13px;color:var(--muted);margin:-4px 0 12px}
+.cards{display:grid;gap:14px}
+.mc{background:var(--warm);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:6px;padding:14px 16px 0;scroll-margin-top:16px}
+.mc.flash{box-shadow:0 0 0 3px var(--gold)}
+.mc-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font:700 11px var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--gold-d)}
+.mc-top span{color:var(--muted);letter-spacing:.06em}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:center;padding:12px 0 10px}
+.side{display:flex;align-items:center;gap:10px}
+.side.r{flex-direction:row-reverse;text-align:right}
+.side .cr{width:38px;height:38px;font-size:12px;flex:none}
+.side .n{font:700 17px/1.2 var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side .t{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side .rc{font:700 11.5px var(--ui);letter-spacing:.05em;text-transform:uppercase;color:var(--gold-d);white-space:nowrap}
+.mid{text-align:center}
+.mid .lb{font:700 10px var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.mid .sc{font:700 clamp(24px,3.6vw,32px)/1.1 var(--ui);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mid .sc span{color:#b5b0a6;font-size:.5em;margin:0 8px;vertical-align:middle}
+.mid .sc .lo{color:#9c978d}
+.edge{height:6px;border-radius:3px;overflow:hidden;display:flex;background:#e3e0da}
+.edge i,.tb i{display:block;height:100%}
+.el{display:flex;justify-content:space-between;padding:4px 0 10px;font:700 11px var(--ui);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.ser{border-top:1px solid var(--line);display:grid;grid-template-columns:auto minmax(120px,260px) minmax(0,1fr);gap:8px 18px;align-items:center;padding:10px 0 12px;font-variant-numeric:tabular-nums}
+.ser .lb{font:700 11px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--gold-d)}
+.tally{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+.tally b{font:800 20px/1 var(--display)}
+.tb{height:6px;border-radius:3px;overflow:hidden;display:flex;background:#e3e0da}
+.facts{display:flex;flex-wrap:wrap;gap:3px 16px;font-size:13px;justify-content:flex-end}
+.facts span{white-space:nowrap}.facts em{font-style:normal;color:var(--muted);margin-right:4px}
+.tbdcard{background:var(--band);border:1px dashed #cfc8b8;border-radius:6px;padding:16px;color:var(--muted);font-size:14px}
+@media(max-width:860px){.ser{grid-template-columns:minmax(0,1fr)}.facts{justify-content:flex-start}}
+@media(max-width:560px){
+  .vs{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:10px}
+  .mid{grid-column:1/-1;order:3}
+  .side .n{font-size:15px}.side .cr{width:32px;height:32px}
+  .facts{display:grid;grid-template-columns:auto 1fr;gap:3px 10px}.facts span{display:contents}.facts em{margin:0}
+}
+
+/* postseason table */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font:700 11.5px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:right;padding:10px 12px;border-bottom:2px solid var(--ink);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td.best{background:var(--gold-bg);font-weight:700}
+.own{display:flex;align-items:center;gap:10px}
+.own small{display:block;font-size:12px;color:var(--muted)}
+.own small b{color:var(--gold-d);font-weight:700}
+.yrs{display:block;font-size:11.5px;color:var(--muted);font-weight:400}
+.legend{font-size:13px;color:var(--muted);margin-top:10px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:9px 7px}.own .cr{display:none}}
+</style>
+</head>
+<body>
+<div class="note">Prototype for testing. Uses real league data with the final 2026 seeds (records shown are through Week 13). Nothing here is on the live site yet.</div>
+<header><div class="wrap"><span class="brand">Footballs &amp; Flagons</span>
+  <nav aria-label="Site (preview)"><span>Home</span><span>Season</span><span class="on">Playoffs</span><span>Power Rankings</span><span>League Record Books</span><span>Head-to-Head</span><span>Rulebook</span></nav></div></header>
+
+<main class="wrap">
+  <div class="phead"><div class="eyebrow" id="eyebrow"></div><h2>Playoffs</h2>
+    <p class="sub" id="intro"></p></div>
+  <div class="tabs" role="tablist" aria-label="Bracket">
+    <button role="tab" id="t-po" aria-selected="true">Playoffs</button>
+    <button role="tab" id="t-co" aria-selected="false">Consolation</button>
+  </div>
+  <div class="sim"><b>Test mode</b><span>Show the bracket as of:</span>
+    <div class="seg" role="group" aria-label="Bracket stage" id="simSeg"></div>
+    <span>Results after Week 14 are simulated from projections.</span></div>
+
+  <section class="panel" aria-labelledby="bk-title">
+    <div class="bk-head"><h3 id="bk-title"></h3><span id="bk-sub"></span></div>
+    <div class="desk" id="desk"></div>
+    <div class="mob">
+      <div class="mnav"><button id="prev" aria-label="Previous round">◀</button><div id="mlabel"></div><button id="next" aria-label="Next round">▶</button></div>
+      <div class="car" id="car"></div>
+      <div class="dots" id="dots"></div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="mu-title">
+    <div class="sec-head"><h3 id="mu-title"></h3><div class="seg" role="group" aria-label="Week" id="wkSeg"></div></div>
+    <p class="byes" id="byes"></p>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section class="sec" id="resumes" aria-labelledby="ps-title">
+    <div class="sec-head"><h3 id="ps-title">Postseason résumés</h3></div>
+    <div class="panel"><div class="tw"><table id="ps"></table></div></div>
+    <p class="legend">This year's six playoff teams, in seed order. Playoff record counts only championship-bracket games since 2019, the ones that can win you a title. 3rd-, 5th- and other placement games aren't included. Gold marks the best in this year's field.</p>
+  </section>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f1 = n => n.toFixed(1), f2 = n => n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+fetch("data.json?v=4", {cache: "no-store"}).then(r => r.json()).then(D => {
+  const T = Object.fromEntries(D.teams.map(t => [t.owner, t]));
+  const bySeed = s => D.teams.find(t => t.seed === s).owner;
+  const first = o => o.split(" ")[0];
+  const cr = (o, big) => `<span class="cr" style="background:${D.owners[o].c}">${esc(D.owners[o].i)}</span>`;
+  const WEEKS = [15, 16, 17];
+
+  /* ----- bracket definitions (from how ESPN ran 2024 and 2025) ----- */
+  const PO = [
+    {id:"q1", wk:15, lbl:"Quarterfinal · 3 vs 6", ref:"3 vs 6", a:{s:3}, b:{s:6}},
+    {id:"q2", wk:15, lbl:"Quarterfinal · 4 vs 5", ref:"4 vs 5", a:{s:4}, b:{s:5}},
+    {id:"s1", wk:16, lbl:"Semifinal", ref:"1-seed semifinal", a:{s:1}, b:{w:"q2"}},
+    {id:"s2", wk:16, lbl:"Semifinal", ref:"2-seed semifinal", a:{s:2}, b:{w:"q1"}},
+    {id:"p5a", wk:16, lbl:"5th place · Game 1 of 2", a:{l:"q1"}, b:{l:"q2"}, place:5},
+    {id:"f", wk:17, lbl:"Championship", a:{w:"s1"}, b:{w:"s2"}, final:true},
+    {id:"p3", wk:17, lbl:"3rd place", a:{l:"s1"}, b:{l:"s2"}},
+    {id:"p5b", wk:17, lbl:"5th place · Game 2 of 2", a:{l:"q1"}, b:{l:"q2"}, place:5}
+  ];
+  const CO = [
+    {id:"a", wk:15, lbl:"Round 1 · 7 vs 8", ref:"7 vs 8", a:{s:7}, b:{s:8}},
+    {id:"b", wk:15, lbl:"Round 1 · 9 vs 10", ref:"9 vs 10", a:{s:9}, b:{s:10}},
+    {id:"c", wk:15, lbl:"Round 1 · 11 vs 12", ref:"11 vs 12", a:{s:11}, b:{s:12}},
+    {id:"d", wk:16, lbl:"Upper game", a:{w:"a"}, b:{w:"b"}},
+    {id:"e", wk:16, lbl:"Middle game", a:{w:"c"}, b:{l:"a"}},
+    {id:"g", wk:16, lbl:"Lower game", a:{l:"b"}, b:{l:"c"}},
+    {id:"t", wk:17, lbl:"Tropny game · 7th place", a:{w:"d"}, b:{w:"e"}, final:true},
+    {id:"n", wk:17, lbl:"9th place", a:{l:"d"}, b:{w:"g"}},
+    {id:"x", wk:17, lbl:"11th place · Toilet Bowl", a:{l:"e"}, b:{l:"g"}}
+  ];
+
+  /* ----- state ----- */
+  let tab = location.hash === "#consolation" ? "co" : "po";
+  let through = 14;  // last week with results: 14 = now, 15–17 = simulated
+  let wk = 15;       // week shown in the matchup list
+
+  const score = (o, w) => D.proj[o][w];  // simulated result = projection
+  function resolve(games) {
+    const out = {};
+    const who = r => r.s ? bySeed(r.s) : r.w ? (out[r.w] && out[r.w].win) : (out[r.l] && out[r.l].lose);
+    const tbd = r => r.w ? `Winner of ${out[r.w].ref}` : `Loser of ${out[r.l].ref}`;
+    for (const g of games) {
+      const a = who(g.a), b = who(g.b);
+      const o = out[g.id] = {...g, A:a, B:b, ta: a ? null : tbd(g.a), tb: b ? null : tbd(g.b), played: g.wk <= through && a && b};
+      o.ref = g.ref || g.lbl;
+      if (o.played) {
+        // rematch rule: combine every postseason meeting of this pair, if they met before
+        const meet = Object.values(out).filter(x => x.played && x.wk <= g.wk && ((x.A === a && x.B === b) || (x.A === b && x.B === a)));
+        const tot = p => meet.reduce((s, x) => s + score(p, x.wk), 0);
+        o.sa = score(a, g.wk); o.sb = score(b, g.wk);
+        o.combined = meet.length > 1 ? [tot(a), tot(b)] : null;
+        const [ta, tb2] = o.combined || [o.sa, o.sb];
+        o.win = ta >= tb2 ? a : b; o.lose = o.win === a ? b : a;
+      }
+    }
+    return out;
+  }
+
+  /* ----- head-to-head ----- */
+  const pair = (r, x, y) => [r.owner, r.ru].sort().join("|") === [x, y].sort().join("|");
+  function series(x, y) {
+    const gs = D.games.filter(g => (g[3] === x && g[5] === y) || (g[3] === y && g[5] === x))
+      .map(g => g[3] === x ? {y:g[0], wk:g[1], t:g[2], a:g[4], b:g[6]} : {y:g[0], wk:g[1], t:g[2], a:g[6], b:g[4]})
+      .sort((p, q) => p.y - q.y || p.wk - q.wk);
+    const s = {n: gs.length, w: gs.filter(g => g.a > g.b).length, l: gs.filter(g => g.b > g.a).length,
+      pa: gs.reduce((t, g) => t + g.a, 0), pb: gs.reduce((t, g) => t + g.b, 0)};
+    const post = gs.filter(g => g.t !== "R");
+    s.post = post.length ? `${post.filter(g => g.a > g.b).length}–${post.filter(g => g.b > g.a).length}` : "None";
+    const last = gs[gs.length - 1];
+    if (last) {
+      const lastOfYear = !gs.some(z => z.y === last.y && z.t === last.t && z.wk > last.wk);
+      const name = last.t === "P" && lastOfYear && D.champs.some(r => r.y === last.y && pair(r, x, y)) ? `${last.y} Championship`
+        : last.t === "C" && lastOfYear && D.tropny.some(r => r.y === last.y && pair(r, x, y)) ? `${last.y} Tropny final`
+        : last.t === "R" ? `Week ${last.wk}, ${last.y}` : `${last.y} ${last.t === "P" ? "Playoffs" : "Consolation"}`;
+      s.last = `${name}, ${last.a > last.b ? `${first(x)} ${f2(last.a)}–${f2(last.b)}` : `${first(y)} ${f2(last.b)}–${f2(last.a)}`}`;
+    }
+    return s;
+  }
+  const winChance = (a, b) => 0.5 * (1 + erf((a - b) / (25 * Math.SQRT2) / Math.SQRT2));
+  function erf(x) { const t = 1 / (1 + 0.3275911 * Math.abs(x)); const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return x >= 0 ? y : -y; }
+
+  /* ----- bracket cards ----- */
+  function row(o, ref, g, side) {
+    if (!o) return `<div class="row tbd"><span class="sd"></span><span></span><span class="nm">${esc(ref)}</span><span></span></div>`;
+    const t = T[o];
+    const cls = g.played ? (g.win === o ? " w" : " l") : "";
+    let pts;
+    if (g.played) { const v = g.combined ? g.combined[side] : (side ? g.sb : g.sa); pts = `<span class="pts">${f1(v)}</span>`; }
+    else pts = (g.A && g.B) || g.wk === through + 1 ? `<span class="pts p">proj ${f1(D.proj[o][g.wk])}</span>` : "";
+    return `<div class="row${cls}"><span class="sd">${t.seed}</span>${cr(o)}<span class="nm">${esc(o)}</span>${pts}</div>`;
+  }
+  const card = g => `<button class="g${g.final ? " final" : ""}${g.wk === through + 1 ? " now" : ""}" data-id="${g.id}" data-wk="${g.wk}">
+    <div class="gl"><span>${esc(g.lbl)}</span><em>${g.played ? (g.combined ? "Final · 2 games" : "Final") : `Week ${g.wk}`}</em></div>
+    ${row(g.A, g.ta, g, 0)}${row(g.B, g.tb, g, 1)}</button>`;
+  const bye = s => `<div class="g bye"><div class="gl"><span>First-round bye</span><em>Week 15</em></div>${row(bySeed(s), "", {played:false, wk:99}, 0)}</div>`;
+
+  function renderBracket(G) {
+    const po = tab === "po";
+    $("bk-title").textContent = po ? "Playoff bracket" : "Consolation ladder";
+    $("bk-sub").textContent = po ? "Seeds 1 and 2 have a bye · 5th place is decided over two weeks" : "The Tropny goes to 7th place · the 11th-place loser takes the Toilet Bowl";
+    if (po) {
+      const at = (r, c, html, span) => `<div class="cell" style="grid-row:${r}${span ? " / span " + span : ""};grid-column:${c}">${html}</div>`;
+      $("desk").innerHTML = `<div class="tree">
+        <div class="rh" style="grid-column:1">Quarterfinals · Week 15</div><div class="rh" style="grid-column:3">Semifinals · Week 16</div><div class="rh" style="grid-column:5">Championship · Week 17</div>
+        ${at(2, 1, bye(1))}${at(3, 1, card(G.q2))}${at(4, 1, card(G.q1))}${at(5, 1, bye(2))}
+        <div class="conn" style="grid-row:2 / span 2;grid-column:2"><i></i></div><div class="conn" style="grid-row:4 / span 2;grid-column:2"><i></i></div>
+        ${at(2, 3, card(G.s1), 2)}${at(4, 3, card(G.s2), 2)}
+        <div class="conn" style="grid-row:2 / span 4;grid-column:4"><i></i></div>
+        ${at(2, 5, card(G.f), 4)}
+      </div>
+      <div class="place"><div><h4>3rd place · Week 17</h4>${card(G.p3)}</div><div><h4>5th place · Weeks 16–17, combined score</h4><div style="display:grid;gap:10px">${card(G.p5a)}${card(G.p5b)}</div></div></div>`;
+    } else {
+      $("desk").innerHTML = `<div class="lad">${WEEKS.map(w => `<div class="col"><h4>Week ${w}</h4>${CO.filter(g => g.wk === w).map(g => card(G[g.id])).join("")}</div>`).join("")}</div>`;
+    }
+    // mobile: one round per slide
+    const rounds = po
+      ? [{n:"Quarterfinals", w:15, html: `${bye(1)}${card(G.q2)}${card(G.q1)}${bye(2)}`},
+         {n:"Semifinals", w:16, html: `${card(G.s1)}${card(G.s2)}<h4>Placement</h4>${card(G.p5a)}`},
+         {n:"Championship", w:17, html: `${card(G.f)}<h4>Placement</h4>${card(G.p3)}${card(G.p5b)}`}]
+      : WEEKS.map((w, i) => ({n:["Round 1", "Round 2", "Final round"][i], w, html: CO.filter(g => g.wk === w).map(g => card(G[g.id])).join("")}));
+    $("car").innerHTML = rounds.map(r => `<div class="rd">${r.html}</div>`).join("");
+    $("dots").innerHTML = rounds.map(() => "<i></i>").join("");
+    const setLabel = i => {
+      $("mlabel").innerHTML = `<b>${rounds[i].n}</b><small>Week ${rounds[i].w} · Round ${i + 1} of ${rounds.length}</small>`;
+      $("prev").disabled = i === 0; $("next").disabled = i === rounds.length - 1;
+      [...$("dots").children].forEach((d, j) => d.classList.toggle("on", j === i));
+    };
+    const car = $("car");
+    const idx = () => Math.round(car.scrollLeft / car.clientWidth);
+    car.onscroll = () => setLabel(idx());
+    $("prev").onclick = () => car.scrollTo({left: (idx() - 1) * car.clientWidth, behavior: "smooth"});
+    $("next").onclick = () => car.scrollTo({left: (idx() + 1) * car.clientWidth, behavior: "smooth"});
+    const start = Math.max(0, WEEKS.indexOf(Math.min(through + 1, 17)));
+    requestAnimationFrame(() => { car.scrollLeft = start * car.clientWidth; setLabel(start); });
+  }
+
+  /* ----- matchup breakdown cards ----- */
+  function side(o, r) {
+    const t = T[o];
+    return `<div class="side${r ? " r" : ""}">${cr(o)}<div><div class="n">${esc(o)}</div><div class="t">${esc(t.team)}</div>
+      <div class="rc">${t.w}–${t.l} · ${t.seed}${["","st","nd","rd"][t.seed] || "th"} seed</div></div></div>`;
+  }
+  function mcard(g) {
+    if (!g.A || !g.B) return `<div class="mc" id="m-${g.id}" style="border-top-color:#cfc8b8"><div class="mc-top">${esc(g.lbl)}<span>Week ${g.wk}</span></div>
+      <p class="tbdcard" style="margin:12px 0 16px">${esc(g.A || g.ta)} vs ${esc(g.B || g.tb)}. This matchup is set once Week ${g.wk - 1} is final.</p></div>`;
+    const s = series(g.A, g.B), ca = D.owners[g.A].c, cb = D.owners[g.B].c;
+    let mid, bar = "";
+    if (g.played) {
+      const [va, vb] = g.combined || [g.sa, g.sb];
+      mid = `<div class="lb">${g.combined ? "Final · combined score" : "Final"}</div><div class="sc"><b class="${va < vb ? "lo" : ""}">${f1(va)}</b><span>VS</span><b class="${vb < va ? "lo" : ""}">${f1(vb)}</b></div>`;
+    } else {
+      const pa = D.proj[g.A][g.wk], pb = D.proj[g.B][g.wk], p = winChance(pa, pb), pc = Math.round(p * 100);
+      mid = `<div class="lb">Projected score</div><div class="sc">${f1(pa)}<span>VS</span>${f1(pb)}</div>`;
+      bar = `<div class="edge" role="img" aria-label="Projected win chance ${esc(first(g.A))} ${pc}%"><i style="width:${p * 100}%;background:${ca}"></i><i style="flex:1;background:${cb}"></i></div>
+        <div class="el"><span>${esc(first(g.A))} ${pc}%</span><span>Projected win chance</span><span>${100 - pc}% ${esc(first(g.B))}</span></div>`;
+    }
+    const ser = s.n ? `<div class="tally" role="img" aria-label="Series ${s.w} to ${s.l}"><b style="color:${ca}">${s.w}</b><div class="tb"><i style="width:${s.w / (s.w + s.l || 1) * 100}%;background:${ca}"></i><i style="flex:1;background:${cb}"></i></div><b style="color:${cb}">${s.l}</b></div>
+      <div class="facts"><span><em>Points</em>${f2(s.pa)}–${f2(s.pb)}</span><span><em>Postseason</em>${s.post}</span><span><em>Last</em>${esc(s.last)}</span></div>`
+      : `<div class="facts" style="justify-content:flex-start"><span>First ever meeting</span></div><div></div>`;
+    return `<article class="mc" id="m-${g.id}"><div class="mc-top">${esc(g.lbl)}<span>Week ${g.wk}${g.place === 5 ? " · combined over 2 weeks" : ""}</span></div>
+      <div class="vs">${side(g.A)}<div class="mid">${mid}</div>${side(g.B, true)}</div>${bar}
+      <div class="ser"><div class="lb">All-time series</div>${ser}</div></article>`;
+  }
+  function renderCards(G) {
+    const games = (tab === "po" ? PO : CO).filter(g => g.wk === wk).map(g => G[g.id]);
+    $("mu-title").textContent = `Week ${wk} matchups`;
+    $("wkSeg").innerHTML = WEEKS.map(w => `<button data-w="${w}" aria-pressed="${w === wk}">Week ${w}</button>`).join("");
+    $("byes").textContent = tab === "po" && wk === 15 ? `On bye: ${bySeed(1)} (1st seed) and ${bySeed(2)} (2nd seed).` : "";
+    $("cards").innerHTML = games.map(mcard).join("");
+  }
+
+  /* ----- postseason résumés ----- */
+  function renderResumes() {
+    const P = D.post.filter(p => T[p.owner].seed <= 6).sort((a, b) => T[a.owner].seed - T[b.owner].seed);  // this year's playoff field, in seed order
+    const pct = p => p.w + p.l ? p.w / (p.w + p.l) : 0;
+    const best = {ch: Math.max(...P.map(p => p.ch)), ca: Math.max(...P.map(p => p.ca)), po: Math.max(...P.map(p => p.po)), pct: Math.max(...P.map(pct))};
+    $("ps").innerHTML = `<thead><tr><th>Owner</th><th>Titles</th><th>Title games</th><th>Playoff trips</th><th>Playoff record</th></tr></thead><tbody>${P.map(p => {
+      const t = T[p.owner], status = `<b>${t.seed}${["","st","nd","rd"][t.seed] || "th"} seed</b> this year`;
+      return `<tr><td><span class="own">${cr(p.owner)}<span>${esc(p.owner)}<small>${status}</small></span></span></td>
+        <td class="${p.ch === best.ch ? "best" : ""}">${p.ch}${p.titles.length ? `<span class="yrs">${p.titles.join(", ")}</span>` : ""}</td>
+        <td class="${p.ca === best.ca ? "best" : ""}">${p.ca}</td>
+        <td class="${p.po === best.po ? "best" : ""}">${p.po} of ${p.szn}</td>
+        <td class="${pct(p) === best.pct ? "best" : ""}">${p.w}–${p.l}<span class="yrs">${p.w + p.l ? (pct(p) * 100).toFixed(0) + "%" : "—"}</span></td></tr>`;
+    }).join("")}</tbody>`;
+  }
+
+  /* ----- page ----- */
+  function render() {
+    const G = resolve(tab === "po" ? PO : CO);
+    $("eyebrow").textContent = `${D.year} postseason · Weeks 15–17`;
+    $("intro").textContent = tab === "po"
+      ? "Six teams, three weeks, one champion. Seeds 1–3 go to the division winners, 4–5 to the best remaining records and 6 to the top scorer among the rest."
+      : "The six teams outside the playoffs play a three-week ladder for the Tropny, and to stay out of last place.";
+    $("t-po").setAttribute("aria-selected", tab === "po"); $("t-co").setAttribute("aria-selected", tab === "co");
+    const stages = [[14, "Now (seeds set)"], [15, "After Week 15"], [16, "After Week 16"], [17, "Final"]];
+    $("simSeg").innerHTML = stages.map(([v, n]) => `<button data-t="${v}" aria-pressed="${v === through}">${n}</button>`).join("");
+    renderBracket(G); renderCards(G);
+    $("resumes").hidden = tab !== "po";
+  }
+  $("t-po").onclick = () => { tab = "po"; history.replaceState(null, "", "#playoffs"); render(); };
+  $("t-co").onclick = () => { tab = "co"; history.replaceState(null, "", "#consolation"); render(); };
+  $("simSeg").onclick = e => { const b = e.target.closest("button"); if (!b) return; through = +b.dataset.t; wk = Math.min(through + 1, 17); render(); };
+  $("wkSeg").onclick = e => { const b = e.target.closest("button"); if (!b) return; wk = +b.dataset.w; renderCards(resolve(tab === "po" ? PO : CO)); };
+  document.addEventListener("click", e => {
+    const g = e.target.closest("button.g"); if (!g) return;
+    wk = +g.dataset.wk; renderCards(resolve(tab === "po" ? PO : CO));
+    const m = $("m-" + g.dataset.id); if (!m) return;
+    m.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
+    m.classList.add("flash"); setTimeout(() => m.classList.remove("flash"), 1200);
+  });
+  addEventListener("hashchange", () => { tab = location.hash === "#consolation" ? "co" : "po"; render(); });
+  addEventListener("resize", () => { const car = $("car"); car.scrollLeft = Math.round(car.scrollLeft / car.clientWidth) * car.clientWidth; });
+  render(); renderResumes();
+}).catch(() => { document.querySelector("main").insertAdjacentHTML("afterbegin", '<p class="tbdcard">The league data didn\'t load. Refresh to try again.</p>'); });
+}
+</script>
+</body>
+</html>

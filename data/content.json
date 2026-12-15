@@ -2,32 +2,94 @@
   "_about": "Hand-edited site text. Update the rules, payouts, rule changes and power ranking notes here; the Tuesday job rebuilds the site from it. Source: the league Google Doc.",
   "founded": 2018,
   "format": [
-    ["Teams", "12, in three divisions of 4"],
-    ["Regular season", "14 weeks (13 in 2019 and 2020)"],
-    ["Playoffs", "6 teams, Weeks 15–17. Seeds 1 and 2 get a first-round bye."],
-    ["Roster limits", "1 IR slot. Maximum of 8 WRs and 8 RBs."]
+    [
+      "Teams",
+      "12, in three divisions of 4"
+    ],
+    [
+      "Regular season",
+      "14 weeks (13 in 2019 and 2020)"
+    ],
+    [
+      "Playoffs",
+      "6 teams, Weeks 15–17. Seeds 1 and 2 get a first-round bye."
+    ],
+    [
+      "Roster limits",
+      "1 IR slot. Maximum of 8 WRs and 8 RBs."
+    ]
   ],
   "seeding": [
-    ["1st seed", "Division winner with the best record"],
-    ["2nd seed", "Division winner with the 2nd best record"],
-    ["3rd seed", "Division winner with the 3rd best record"],
-    ["4th seed", "Non-division winner with the best record"],
-    ["5th seed", "Non-division winner with the 2nd best record"],
-    ["6th seed", "Most points scored among teams not in the top 5 seeds"]
+    [
+      "1st seed",
+      "Division winner with the best record"
+    ],
+    [
+      "2nd seed",
+      "Division winner with the 2nd best record"
+    ],
+    [
+      "3rd seed",
+      "Division winner with the 3rd best record"
+    ],
+    [
+      "4th seed",
+      "Non-division winner with the best record"
+    ],
+    [
+      "5th seed",
+      "Non-division winner with the 2nd best record"
+    ],
+    [
+      "6th seed",
+      "Most points scored among teams not in the top 5 seeds"
+    ]
   ],
   "rematchRule": "Teams that play each other twice in the postseason, in the winner's or consolation bracket, are decided by their combined points across both games. Example: Quincy 144.86 and 113.24 vs Nick 122.64 and 119.46 gives Quincy the win, 258.10 to 242.10.",
   "transactions": [
-    ["FAAB", "$100 budget. Budgets reset to $100 at the start of the postseason, for both the playoffs and the consolation bracket."],
-    ["Trades", "FAAB can be included in trades."]
+    [
+      "FAAB",
+      "$100 budget. Budgets reset to $100 at the start of the postseason, for both the playoffs and the consolation bracket."
+    ],
+    [
+      "Trades",
+      "FAAB can be included in trades."
+    ]
   ],
   "trophies": [
-    ["Champion", "Winner of the playoff bracket"],
-    ["Tropny", "Winner of the consolation bracket (7th place), since 2021"],
-    ["Toilet Bowl", "Last-place finisher"]
+    [
+      "Champion",
+      "Winner of the playoff bracket"
+    ],
+    [
+      "Tropny",
+      "Winner of the consolation bracket (7th place), since 2021"
+    ],
+    [
+      "Toilet Bowl",
+      "Last-place finisher"
+    ]
   ],
   "payouts": {
     "buyIn": "$35",
-    "rows": [["Champion", "$240"], ["2nd place", "$70 (2× buy-in)"], ["3rd place", "$35 (money back)"], ["Highest scorer", "$70 (2× buy-in)"]],
+    "rows": [
+      [
+        "Champion",
+        "$240"
+      ],
+      [
+        "2nd place",
+        "$70 (2× buy-in)"
+      ],
+      [
+        "3rd place",
+        "$35 (money back)"
+      ],
+      [
+        "Highest scorer",
+        "$70 (2× buy-in)"
+      ]
+    ],
     "note": "A champion who is also the highest scorer collects both payouts. The same applies to 2nd and 3rd place."
   },
   "draftOrder": [
@@ -37,41 +99,143 @@
     "New members choose last, in a random order."
   ],
   "changelog": [
-    {"season": 2026, "label": "2026 rules vote", "items": [
-      ["chg", "The 6th seed stays with the highest-scoring team outside the top 5, rather than best record."],
-      ["add", "FAAB budgets reset to $100 at the start of the postseason, for the playoffs and the consolation bracket."],
-      ["add", "FAAB can now be included in trades."],
-      ["chg", "Roster keeps 1 IR slot."],
-      ["chg", "WR and RB limit stays at 8 per position."]
-    ]},
-    {"season": 2022, "label": "2022 season", "items": [
-      ["add", "6th seed rule: the 6th seed goes to the highest-scoring team outside the top 5 seeds."]
-    ]},
-    {"season": 2021, "label": "2021 season", "items": [
-      ["chg", "Playoff field shrinks from 8 teams to 6."],
-      ["chg", "Regular season grows from 13 to 14 weeks."],
-      ["add", "The Tropny is created for the consolation bracket winner."]
-    ]},
-    {"season": 2019, "label": "2019 season", "items": [
-      ["chg", "League expands from 8 teams to 12, in three divisions. Record books start here."]
-    ]}
+    {
+      "season": 2026,
+      "label": "2026 rules vote",
+      "items": [
+        [
+          "chg",
+          "The 6th seed stays with the highest-scoring team outside the top 5, rather than best record."
+        ],
+        [
+          "add",
+          "FAAB budgets reset to $100 at the start of the postseason, for the playoffs and the consolation bracket."
+        ],
+        [
+          "add",
+          "FAAB can now be included in trades."
+        ],
+        [
+          "chg",
+          "Roster keeps 1 IR slot."
+        ],
+        [
+          "chg",
+          "WR and RB limit stays at 8 per position."
+        ]
+      ]
+    },
+    {
+      "season": 2022,
+      "label": "2022 season",
+      "items": [
+        [
+          "add",
+          "6th seed rule: the 6th seed goes to the highest-scoring team outside the top 5 seeds."
+        ]
+      ]
+    },
+    {
+      "season": 2021,
+      "label": "2021 season",
+      "items": [
+        [
+          "chg",
+          "Playoff field shrinks from 8 teams to 6."
+        ],
+        [
+          "chg",
+          "Regular season grows from 13 to 14 weeks."
+        ],
+        [
+          "add",
+          "The Tropny is created for the consolation bracket winner."
+        ]
+      ]
+    },
+    {
+      "season": 2019,
+      "label": "2019 season",
+      "items": [
+        [
+          "chg",
+          "League expands from 8 teams to 12, in three divisions. Record books start here."
+        ]
+      ]
+    }
   ],
   "powerNotes": {},
+  "_playoffsRevealAt": "The Playoffs tab stays hidden until this time (and until the regular season is complete in the data).",
+  "playoffsRevealAt": "2026-12-15T06:00:00-06:00",
   "_siteUpdates": "Patch notes, newest first. Version = v[season].[week the update ships for]; add .1, .2 for same-week fixes; v[season].0 for offseason work. Nicknames are optional, for notable updates.",
   "siteUpdates": [
-    {"version": "v26.6", "name": "Oracle", "date": "2026-10-13", "items": [
-      ["add", "Matchup of the Week banner on the Home page: projected scores, projected win chance and the all-time series for the week's top matchup."],
-      ["chg", "Power rankings now blend all-play record (35%), rest-of-season projection (30%), last-3-week average (10%) and win % (25%)."],
-      ["add", "Upcoming matchups show team names alongside records."],
-      ["add", "Asterisk on Wilson's 43.90 in the 2022 championship, played the week the Bills–Bengals game was cancelled."]
-    ]},
-    {"version": "v26.4.1", "date": "2026-10-03", "items": [
-      ["chg", "Home page headline: \"The Trojan War is Upon Us\"."],
-      ["chg", "2022 Week 17: Josh Allen's Week 18 score added to Nick's total under the Damar Hamlin ruling, so Nick beats Jon 124.06–121.70."],
-      ["chg", "Division leaders are labelled \"Leading\" in the Playoff Picture."]
-    ]},
-    {"version": "v26.4", "name": "Launch", "date": "2026-09-29", "items": [
-      ["add", "Site launch: standings, playoff picture, power rankings, record books, head-to-head and rulebook, with weekly updates from ESPN every Tuesday."]
-    ]}
+    {
+      "version": "v26.15",
+      "name": "Olympus",
+      "date": "2026-12-15",
+      "showFrom": "2026-12-15T06:00:00-06:00",
+      "items": [
+        [
+          "add",
+          "New Playoffs tab: the playoff bracket and consolation ladder, each week's matchups with projected scores and all-time series, and postseason résumés for this year's playoff teams."
+        ],
+        [
+          "chg",
+          "\"League Record Books\" is now \"Record Books\" in the menu."
+        ]
+      ]
+    },
+    {
+      "version": "v26.6",
+      "name": "Oracle",
+      "date": "2026-10-13",
+      "items": [
+        [
+          "add",
+          "Matchup of the Week banner on the Home page: projected scores, projected win chance and the all-time series for the week's top matchup."
+        ],
+        [
+          "chg",
+          "Power rankings now blend all-play record (35%), rest-of-season projection (30%), last-3-week average (10%) and win % (25%)."
+        ],
+        [
+          "add",
+          "Upcoming matchups show team names alongside records."
+        ],
+        [
+          "add",
+          "Asterisk on Wilson's 43.90 in the 2022 championship, played the week the Bills–Bengals game was cancelled."
+        ]
+      ]
+    },
+    {
+      "version": "v26.4.1",
+      "date": "2026-10-03",
+      "items": [
+        [
+          "chg",
+          "Home page headline: \"The Trojan War is Upon Us\"."
+        ],
+        [
+          "chg",
+          "2022 Week 17: Josh Allen's Week 18 score added to Nick's total under the Damar Hamlin ruling, so Nick beats Jon 124.06–121.70."
+        ],
+        [
+          "chg",
+          "Division leaders are labelled \"Leading\" in the Playoff Picture."
+        ]
+      ]
+    },
+    {
+      "version": "v26.4",
+      "name": "Launch",
+      "date": "2026-09-29",
+      "items": [
+        [
+          "add",
+          "Site launch: standings, playoff picture, power rankings, record books, head-to-head and rulebook, with weekly updates from ESPN every Tuesday."
+        ]
+      ]
+    }
   ]
 }

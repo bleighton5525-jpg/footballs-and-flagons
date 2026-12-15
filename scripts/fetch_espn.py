@@ -67,20 +67,20 @@ POSITIONS = {1: "QB", 2: "RB", 3: "WR", 4: "TE", 5: "K", 16: "D/ST"}
 
 
 def fetch_projections(session, year, season):
-    """Weekly projected points for every rostered player, for the rest of the regular season.
+    """Weekly projected points for every rostered player, through the end of the playoffs.
 
     ESPN returns a player's projections for the requested week and the week before it, so
     every other week is requested. Saved as data/raw/<year>_projections.json for build_data.py.
     """
     sched = season["settings"]["scheduleSettings"]
-    reg = sched["matchupPeriodCount"]
+    last = season["status"].get("finalScoringPeriod") or sched["matchupPeriodCount"] + 3
     current = season["status"]["currentMatchupPeriod"]
-    if not season["status"].get("isActive") or current > reg:
+    if not season["status"].get("isActive") or current > last:
         return None
     url = f"{BASE}/seasons/{year}/segments/0/leagues/{LEAGUE_ID}"
-    weeks = list(range(current, reg + 1, 2))
-    if weeks[-1] < reg:
-        weeks.append(reg)
+    weeks = list(range(current, last + 1, 2))
+    if weeks[-1] < last:
+        weeks.append(last)
     teams = {}
     for i, week in enumerate(weeks):
         r = session.get(url, params={"view": "mRoster", "scoringPeriodId": week}, timeout=30)
