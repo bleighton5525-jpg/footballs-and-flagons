@@ -516,12 +516,11 @@
       ...Object.entries(D.seasons).flatMap(([y, s]) => s.teams.map(t => ({ owner: t.owner, y: +y, pf: t.pf })))].sort((a, b) => b.pf - a.pf);
     const rank = seasonsPF.findIndex(x => x.me) + 1, prev = seasonsPF.find(x => !x.me);
     const games = top.w + top.l + (top.t || 0);
-    $("hpScore").innerHTML = `<div class="hp-champ">${who(top.owner, top.team)}
-      <div class="big">${f2(top.pf)}<small>Points · ${top.w}–${top.l} · ${f1(top.pf / games)} per game</small></div>
-      <div><span class="rank">${rank === 1 ? "New league record" : `#${rank} all-time`}</span></div>
-      <p>${rank === 1 ? `The most regular season points since the league went to 12 teams, passing ${esc(prev.owner)}'s ${f2(prev.pf)} in ${prev.y}.`
-        : `${ord(rank)} highest regular season total of the ${seasonsPF.length} since 2019. The record is ${esc(seasonsPF[0].owner)}'s ${f2(seasonsPF[0].pf)} in ${seasonsPF[0].y}.`}</p>
-      <p style="margin-top:4px"><a class="btn" href="#records" id="hpScoreLink">Record Books</a></p></div>`;
+    $("hpScore").innerHTML = `<div class="hp-champ">
+      <div class="hp-row">${who(top.owner, top.team)}<div class="big">${f2(top.pf)}<small>${top.w}–${top.l} · ${f1(top.pf / games)}/game</small></div></div>
+      <p><span class="rank">${rank === 1 ? "New league record" : `#${rank} all-time`}</span> ${rank === 1 ? `Passes ${esc(prev.owner)}'s ${f2(prev.pf)} from ${prev.y}.`
+        : `${ord(rank)} best since 2019. Record: ${esc(seasonsPF[0].owner)}, ${f2(seasonsPF[0].pf)} (${seasonsPF[0].y}).`}
+        <a href="#records" id="hpScoreLink">Record Books</a></p></div>`;
     $("hpScoreLink").onclick = () => { cur = "hiSeason"; drawBook(); };
   }
 

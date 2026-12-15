@@ -366,11 +366,14 @@ footer .in{max-width:1180px;margin:0 auto;padding:24px 16px;display:flex;justify
 /* Home page in playoffs mode */
 #homePo{gap:28px}
 #homePo .sec-head{margin-bottom:10px}
-.hp-champ{display:grid;gap:10px}
-.hp-champ .big{font:700 36px/1 var(--ui);font-variant-numeric:tabular-nums}
-.hp-champ .big small{display:block;font:700 11px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:4px}
-.hp-champ .rank{display:inline-block;background:var(--gold);color:#1a1405;font:700 12px var(--ui);letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:3px}
-.hp-champ p{margin:0;font-size:14px;color:var(--muted)}
+#hpScorePanel .pad{padding:12px 16px}
+.hp-champ{display:grid;gap:8px}
+.hp-champ .hp-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.hp-champ .big{font:700 24px/1 var(--ui);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.hp-champ .big small{display:block;font:700 10.5px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.hp-champ .rank{display:inline-block;background:var(--gold);color:#1a1405;font:700 10.5px var(--ui);letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:3px;margin-right:4px}
+.hp-champ p{margin:0;font-size:13px;color:var(--muted);line-height:1.6}
+.hp-champ a{color:var(--gold-d);font-weight:700;white-space:nowrap}
 /* brackets size themselves to their panel: tighter rows when the panel is narrow (e.g. Home's main column) */
 .po .bkp{container-type:inline-size}
 @container (max-width:860px){.po .pts.p .pl{display:none}.po .row{gap:6px;padding-inline:8px}.po .tree{grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr) 20px minmax(0,1fr)}}
