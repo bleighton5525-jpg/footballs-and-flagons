@@ -308,7 +308,7 @@
   // Appears once the regular season is complete in the data AND the reveal time in content.json has passed.
   const PL = D.playoffs;
   const poOpen = poLive;
-  let poTab = "po", poWk = null, poG = null;
+  let poTab = "po", poWk = null, poG = null, poJump = null;
   if (poOpen) {
     $("navPlayoffs").hidden = false;
     const rb = [...$("nav").querySelectorAll("a")].find(a => a.hash === "#records"); if (rb) rb.textContent = "Record Books";
@@ -386,19 +386,18 @@
       if (!o) return `<div class="row tbd"><span class="sd"></span><span></span><span class="nm">${esc(ref)}</span><span></span></div>`;
       let pts = "";
       if (g.played) pts = `<span class="pts">${f1(g.combined ? g.combined[i] : i ? g.sb : g.sa)}</span>`;
-      else if (g.A && g.B && proj(o, g.wk) != null) pts = `<span class="pts p">proj ${f1(proj(o, g.wk))}</span>`;
+      else if (g.A && g.B && proj(o, g.wk) != null) pts = `<span class="pts p"><span class="pl">proj </span>${f1(proj(o, g.wk))}</span>`;
       return `<div class="row${g.played ? (g.win === o ? " w" : " l") : ""}"><span class="sd">${PT[o].seed}</span>${crest(o)}<span class="nm">${esc(o)}</span>${pts}</div>`;
     };
     const bcard = (g, now) => `<button class="g${g.final ? " final" : ""}${!g.played && g.wk === now ? " now" : ""}" data-id="${g.id}" data-wk="${g.wk}">
       <div class="gl"><span>${esc(g.lbl)}</span><em>${g.played ? (g.combined ? "Final · 2 games" : "Final") : `Week ${g.wk}`}</em></div>${brow(g.A, g.ta, g, 0)}${brow(g.B, g.tb, g, 1)}</button>`;
     const bye = s => `<div class="g bye"><div class="gl"><span>First-round bye</span><em>Week ${W1}</em></div>${brow(seedOf(s), "", {}, 0)}</div>`;
 
-    function poBracket(G, now) {
-      const po = poTab === "po";
-      $("poBkTitle").textContent = po ? "Playoff bracket" : "Consolation ladder";
-      $("poBkSub").textContent = po ? "Seeds 1 and 2 have a bye · 5th place is decided over two weeks" : "The Tropny goes to 7th place · the 11th-place loser takes the Toilet Bowl";
+    // one bracket panel (playoff tree or consolation ladder), rendered into any element with class "bkp"
+    function bracket(root, mode, G, now) {
+      const po = mode === "po";
       const at = (r, c, html, span) => `<div class="cell" style="grid-row:${r}${span ? " / span " + span : ""};grid-column:${c}">${html}</div>`;
-      $("poDesk").innerHTML = po ? `<div class="tree">
+      const desk = po ? `<div class="tree">
           <div class="rh" style="grid-column:1">Quarterfinals · Week ${W1}</div><div class="rh" style="grid-column:3">Semifinals · Week ${W2}</div><div class="rh" style="grid-column:5">Championship · Week ${W3}</div>
           ${at(2, 1, bye(1))}${at(3, 1, bcard(G.q2, now))}${at(4, 1, bcard(G.q1, now))}${at(5, 1, bye(2))}
           <div class="conn" style="grid-row:2 / span 2;grid-column:2"><i></i></div><div class="conn" style="grid-row:4 / span 2;grid-column:2"><i></i></div>
@@ -411,24 +410,28 @@
            { n: "Semifinals", w: W2, html: `${bcard(G.s1, now)}${bcard(G.s2, now)}<h4>Placement</h4>${bcard(G.p5a, now)}` },
            { n: "Championship", w: W3, html: `${bcard(G.f, now)}<h4>Placement</h4>${bcard(G.p3, now)}${bcard(G.p5b, now)}` }]
         : PL.weeks.map((w, i) => ({ n: ["Round 1", "Round 2", "Final round"][i], w, html: CO.filter(g => g.wk === w).map(g => bcard(G[g.id], now)).join("") }));
-      const car = $("poCar");
-      car.innerHTML = rounds.map(r => `<div class="rd">${r.html}</div>`).join("");
-      $("poDots").innerHTML = rounds.map(() => "<i></i>").join("");
+      root.dataset.mode = mode;
+      root.innerHTML = `<div class="phd"><h3>${po ? "Playoff bracket" : "Consolation ladder"}</h3>
+          <span>${po ? "Seeds 1 and 2 have a bye · 5th place is decided over two weeks" : "The Tropny goes to 7th place · the 11th-place loser takes the Toilet Bowl"}</span></div>
+        <div class="desk">${desk}</div>
+        <div class="mob"><div class="mnav"><button class="prev" aria-label="Previous round">◀</button><div class="lbl"></div><button class="next" aria-label="Next round">▶</button></div>
+          <div class="car">${rounds.map(r => `<div class="rd">${r.html}</div>`).join("")}</div><div class="dots">${rounds.map(() => "<i></i>").join("")}</div></div>`;
+      const q = s => root.querySelector(s), car = q(".car");
       const label = i => {
-        $("poLabel").innerHTML = `<b>${rounds[i].n}</b><small>Week ${rounds[i].w} · Round ${i + 1} of ${rounds.length}</small>`;
-        $("poPrev").disabled = i === 0; $("poNext").disabled = i === rounds.length - 1;
-        [...$("poDots").children].forEach((d, j) => d.classList.toggle("on", j === i));
+        q(".lbl").innerHTML = `<b>${rounds[i].n}</b><small>Week ${rounds[i].w} · Round ${i + 1} of ${rounds.length}</small>`;
+        q(".prev").disabled = i === 0; q(".next").disabled = i === rounds.length - 1;
+        [...q(".dots").children].forEach((d, j) => d.classList.toggle("on", j === i));
       };
       const idx = () => Math.round(car.scrollLeft / (car.clientWidth || 1));
       car.onscroll = () => label(idx());
-      $("poPrev").onclick = () => car.scrollTo({ left: (idx() - 1) * car.clientWidth, behavior: "smooth" });
-      $("poNext").onclick = () => car.scrollTo({ left: (idx() + 1) * car.clientWidth, behavior: "smooth" });
+      q(".prev").onclick = () => car.scrollTo({ left: (idx() - 1) * car.clientWidth, behavior: "smooth" });
+      q(".next").onclick = () => car.scrollTo({ left: (idx() + 1) * car.clientWidth, behavior: "smooth" });
       const start = Math.max(0, PL.weeks.indexOf(now));
       requestAnimationFrame(() => { car.scrollLeft = start * car.clientWidth; label(start); });
     }
     const side = (o, r) => { const t = PT[o]; return `<div class="side${r ? " r" : ""}">${crest(o)}<div><div class="n">${esc(o)}</div><div class="t">${esc(t.team)}</div><div class="rc">${t.w}–${t.l} · ${ord(t.seed)} seed</div></div></div>`; };
-    function mcard(g, pre = "pm") {
-      if (!g.A || !g.B) return `<div class="mc" id="${pre}-${g.id}" style="border-top-color:#cfc8b8"><div class="mc-top">${esc(g.lbl)}<span>Week ${g.wk}</span></div>
+    function mcard(g) {
+      if (!g.A || !g.B) return `<div class="mc" id="pm-${g.id}" style="border-top-color:#cfc8b8"><div class="mc-top">${esc(g.lbl)}<span>Week ${g.wk}</span></div>
         <p class="tbdcard">${esc(g.A || g.ta)} vs ${esc(g.B || g.tb)}. This matchup is set once Week ${g.wk - 1} is final.</p></div>`;
       const s = series(g.A, g.B), ca = O[g.A].color, cb = O[g.B].color;
       let mid, bar = "";
@@ -448,7 +451,7 @@
       const ser = s.n ? `<div class="tally" role="img" aria-label="Series ${s.w} to ${s.l}"><b style="color:${ca}">${s.w}</b><div class="tb"><i style="width:${s.w / (s.w + s.l || 1) * 100}%;background:${ca}"></i><i style="flex:1;background:${cb}"></i></div><b style="color:${cb}">${s.l}</b></div>
         <div class="facts"><span><em>Points</em>${f2(s.pa)}–${f2(s.pb)}</span><span><em>Postseason</em>${s.post}</span><span><em>Last</em>${esc(s.last)}</span></div>`
         : `<div class="facts" style="justify-content:flex-start"><span>First ever meeting</span></div><div></div>`;
-      return `<article class="mc" id="${pre}-${g.id}"><div class="mc-top">${esc(g.lbl)}<span>Week ${g.wk}${g.two ? " · combined over 2 weeks" : ""}</span></div>
+      return `<article class="mc" id="pm-${g.id}"><div class="mc-top">${esc(g.lbl)}<span>Week ${g.wk}${g.two ? " · combined over 2 weeks" : ""}</span></div>
         <div class="vs">${side(g.A)}<div class="mid">${mid}</div>${side(g.B, true)}</div>${bar}<div class="ser"><div class="lb">All-time series</div>${ser}</div></article>`;
     }
     function poCards() {
@@ -456,17 +459,18 @@
       $("poMuTitle").textContent = `Week ${poWk} matchups`;
       $("poWkSeg").innerHTML = PL.weeks.map(w => `<button data-w="${w}" aria-pressed="${w === poWk}">Week ${w}</button>`).join("");
       $("poByes").textContent = poTab === "po" && poWk === W1 ? `On bye: ${seedOf(1)} (1st seed) and ${seedOf(2)} (2nd seed).` : "";
-      $("poCards").innerHTML = games.map(mcard).join("");
+      $("poCards").innerHTML = games.map(g => mcard(g)).join("");
     }
-    function poResumes() {
+    // postseason résumés for this year's playoff teams; "Title games" and "Playoff trips" drop off on phones
+    function resumes(table) {
       const P = PL.resumes.filter(p => PT[p.owner] && PT[p.owner].seed <= PL.fieldSize).sort((a, b) => PT[a.owner].seed - PT[b.owner].seed);
       const pct = p => p.w + p.l ? p.w / (p.w + p.l) : 0;
       const best = { ch: Math.max(...P.map(p => p.ch)), ca: Math.max(...P.map(p => p.ca)), po: Math.max(...P.map(p => p.po)), pct: Math.max(...P.map(pct)) };
       const hl = (v, b) => v === b && b > 0 ? "best" : "";
-      $("poPs").innerHTML = `<thead><tr><th>Owner</th><th>Titles</th><th>Title games</th><th>Playoff trips</th><th>Playoff record</th></tr></thead><tbody>${P.map(p => `<tr>
+      table.innerHTML = `<thead><tr><th>Owner</th><th>Titles</th><th class="hide-sm">Title games</th><th class="hide-sm">Playoff trips</th><th>Playoff record</th></tr></thead><tbody>${P.map(p => `<tr>
         <td><span class="own">${crest(p.owner)}<span>${esc(p.owner)}<small><b>${ord(PT[p.owner].seed)} seed</b> this year</small></span></span></td>
         <td class="${hl(p.ch, best.ch)}">${p.ch}${p.titles.length ? `<span class="yrs">${p.titles.join(", ")}</span>` : ""}</td>
-        <td class="${hl(p.ca, best.ca)}">${p.ca}</td><td class="${hl(p.po, best.po)}">${p.po} of ${p.szn}</td>
+        <td class="hide-sm ${hl(p.ca, best.ca)}">${p.ca}</td><td class="hide-sm ${hl(p.po, best.po)}">${p.po} of ${p.szn}</td>
         <td class="${hl(pct(p), best.pct)}">${p.w}–${p.l}<span class="yrs">${p.w + p.l ? Math.round(pct(p) * 100) + "%" : "—"}</span></td></tr>`).join("")}</tbody>`;
     }
     var poRender = () => {
@@ -479,32 +483,33 @@
         : "The six teams outside the playoffs play a three-week ladder for the Tropny, and to stay out of last place.";
       $("po-t-po").setAttribute("aria-selected", poTab === "po"); $("po-t-co").setAttribute("aria-selected", poTab === "co");
       $("poResumes").hidden = poTab !== "po";
-      poBracket(poG, now); poCards();
+      bracket($("poBk"), poTab, poG, now); poCards();
+    };
+    var jumpToCard = (id, smooth = true) => {
+      const m = $("pm-" + id); if (!m) return;
+      m.scrollIntoView({ behavior: smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto", block: "start" });
+      m.classList.add("flash"); setTimeout(() => m.classList.remove("flash"), 1200);
     };
     $("po-t-po").onclick = () => { poTab = "po"; poWk = null; history.replaceState(null, "", "#playoffs"); poRender(); };
     $("po-t-co").onclick = () => { poTab = "co"; poWk = null; history.replaceState(null, "", "#consolation"); poRender(); };
     $("poWkSeg").onclick = e => { const b = e.target.closest("button"); if (b) { poWk = +b.dataset.w; poCards(); } };
-    document.querySelector('[data-view="playoffs"]').addEventListener("click", e => {
-      const b = e.target.closest("button.g"); if (!b) return;
-      poWk = +b.dataset.wk; poCards();
-      const m = $("pm-" + b.dataset.id); if (!m) return;
-      m.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-      m.classList.add("flash"); setTimeout(() => m.classList.remove("flash"), 1200);
+    // a game in a bracket: on the Playoffs page, jump to its matchup card; on Home, open the Playoffs page at that card
+    document.addEventListener("click", e => {
+      const b = e.target.closest(".bkp button.g"); if (!b) return;
+      const mode = b.closest(".bkp").dataset.mode;
+      if (location.hash === (mode === "po" ? "#playoffs" : "#consolation")) { poWk = +b.dataset.wk; poCards(); jumpToCard(b.dataset.id); return; }
+      poTab = mode; poWk = +b.dataset.wk; poJump = b.dataset.id;  // routing jumps to the card once the page is shown
+      location.hash = mode === "po" ? "#playoffs" : "#consolation";
     });
-    addEventListener("resize", () => { const car = $("poCar"); if (car.clientWidth) car.scrollLeft = Math.round(car.scrollLeft / car.clientWidth) * car.clientWidth; });
-    poResumes();
+    addEventListener("resize", () => document.querySelectorAll(".bkp .car").forEach(car => { if (car.clientWidth) car.scrollLeft = Math.round(car.scrollLeft / car.clientWidth) * car.clientWidth; }));
+    resumes($("poPs"));
 
-    /* Home page, playoffs mode */
-    ["homeReg", "homeSideReg"].forEach(id => $(id).hidden = true);
-    ["homePo", "homeSidePo"].forEach(id => $(id).hidden = false);
-    const hG = resolve(PO), hC = resolve(CO), hw = curWeek(hG);
-    const roundName = { [W1]: "Quarterfinals", [W2]: "Semifinals", [W3]: "Championship" }[hw];
-    $("hpPoWk").textContent = `Week ${hw} · ${roundName}`;
-    $("hpByes").textContent = hw === W1 ? `On bye: ${seedOf(1)} (1st seed) and ${seedOf(2)} (2nd seed).` : "";
-    $("hpPo").innerHTML = PO.filter(g => g.wk === hw && ["q1", "q2", "s1", "s2", "f"].includes(g.id)).map(g => mcard(hG[g.id], "hp")).join("");
-    const cw = curWeek(hC);
-    $("hpCoWk").textContent = `Week ${cw} · ${["Round 1", "Round 2", "Final round"][PL.weeks.indexOf(cw)]}`;
-    $("hpCo").innerHTML = CO.filter(g => g.wk === cw).map(g => mcard(hC[g.id], "hc")).join("");
+    /* Home page, playoffs mode: brackets and résumés in the wide column, scoring champion and rule changes on the right */
+    $("homeReg").hidden = true; $("homePo").hidden = false; $("homePR").closest(".panel").hidden = true; $("hpScorePanel").hidden = false;
+    const hG = resolve(PO), hC = resolve(CO);
+    bracket($("hpBkPo"), "po", hG, curWeek(hG));
+    bracket($("hpBkCo"), "co", hC, curWeek(hC));
+    resumes($("hpRes"));
     // regular season scoring champion, ranked against every season since 2019
     const top = [...PL.teams].sort((a, b) => b.pf - a.pf)[0];
     const seasonsPF = [{ owner: top.owner, y: PL.year, pf: top.pf, me: true }, ...PL.teams.filter(t => t !== top).map(t => ({ owner: t.owner, y: PL.year, pf: t.pf })),
@@ -515,11 +520,9 @@
       <div class="big">${f2(top.pf)}<small>Points · ${top.w}–${top.l} · ${f1(top.pf / games)} per game</small></div>
       <div><span class="rank">${rank === 1 ? "New league record" : `#${rank} all-time`}</span></div>
       <p>${rank === 1 ? `The most regular season points since the league went to 12 teams, passing ${esc(prev.owner)}'s ${f2(prev.pf)} in ${prev.y}.`
-        : `${ord(rank)} highest regular season total of the ${seasonsPF.length} since 2019. The record is ${esc(seasonsPF[0].owner)}'s ${f2(seasonsPF[0].pf)} in ${seasonsPF[0].y}.`}</p></div>`;
-    // mini postseason résumés: this year's playoff teams only
-    const RS = PL.resumes.filter(p => PT[p.owner] && PT[p.owner].seed <= PL.fieldSize).sort((a, b) => PT[a.owner].seed - PT[b.owner].seed);
-    $("hpRes").innerHTML = `<thead><tr><th>Owner</th><th>Titles</th><th>Playoff record</th></tr></thead><tbody>${RS.map(p =>
-      `<tr><td>${who(p.owner, `${ord(PT[p.owner].seed)} seed`)}</td><td>${p.ch}</td><td>${p.w}–${p.l}</td></tr>`).join("")}</tbody>`;
+        : `${ord(rank)} highest regular season total of the ${seasonsPF.length} since 2019. The record is ${esc(seasonsPF[0].owner)}'s ${f2(seasonsPF[0].pf)} in ${seasonsPF[0].y}.`}</p>
+      <p style="margin-top:4px"><a class="btn" href="#records" id="hpScoreLink">Record Books</a></p></div>`;
+    $("hpScoreLink").onclick = () => { cur = "hiSeason"; drawBook(); };
   }
 
   /* ---------- routing ---------- */
@@ -532,6 +535,7 @@
     if (v === "playoffs") poRender();
     views.forEach(x => x.hidden = x.dataset.view !== v); links.forEach(l => l.toggleAttribute("aria-current", l.hash === "#" + v));
     $("hero").hidden = v !== "home"; $("motw").hidden = v !== "home" || !M; $("nav").classList.remove("open"); $("menuBtn").setAttribute("aria-expanded", "false"); window.scrollTo(0, 0);
+    if (v === "playoffs" && poJump) { const j = poJump; poJump = null; setTimeout(() => jumpToCard(j, false), 0); }
   }
   addEventListener("hashchange", go); go();
   $("menuBtn").onclick = () => { const o = $("nav").classList.toggle("open"); $("menuBtn").setAttribute("aria-expanded", o) };

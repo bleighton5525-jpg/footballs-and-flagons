@@ -46,19 +46,16 @@
       </div>
       <!-- playoffs mode: replaces the column above once the Playoffs tab is live -->
       <div class="stack po" id="homePo" hidden>
-        <section aria-labelledby="hpPoTitle"><div class="sec-head"><h3 id="hpPoTitle">Playoffs</h3><span class="hp-wk" id="hpPoWk"></span></div>
-          <p class="byes" id="hpByes"></p><div class="cards" id="hpPo"></div></section>
-        <section aria-labelledby="hpCoTitle"><div class="sec-head"><h3 id="hpCoTitle">Consolation</h3><span class="hp-wk" id="hpCoWk"></span></div>
-          <div class="cards" id="hpCo"></div></section>
+        <section class="panel bkp" id="hpBkPo" aria-label="Playoff bracket"></section>
+        <section class="panel bkp" id="hpBkCo" aria-label="Consolation ladder"></section>
+        <section aria-labelledby="hpResTitle"><div class="sec-head"><h3 id="hpResTitle">Playoff résumés</h3></div>
+          <div class="panel"><div class="tw"><table id="hpRes" class="ps"></table></div></div>
+          <p class="legend">Playoff record counts only championship-bracket games since 2019. Gold marks the best in this year's field.</p></section>
       </div>
-      <div class="stack" id="homeSideReg">
+      <div class="stack">
+        <div class="panel" id="hpScorePanel" hidden><h3>Regular season scoring champion</h3><div class="pad" id="hpScore"></div></div>
         <div class="panel"><h3>Power ranking #1</h3><div class="pad" id="homePR"></div></div>
         <div class="panel"><h3>Latest rule changes</h3><div class="pad" id="homeRule"></div></div>
-      </div>
-      <div class="stack" id="homeSidePo" hidden>
-        <div class="panel"><h3>Regular season scoring champion</h3><div class="pad" id="hpScore"></div></div>
-        <div class="panel"><h3>Playoff résumés</h3><div class="tw"><table id="hpRes"></table></div>
-          <div class="pad" style="padding-top:10px"><a class="btn" href="#playoffs">Playoffs page</a></div></div>
       </div>
     </div>
   </section>
@@ -92,15 +89,7 @@
       <button role="tab" id="po-t-po" aria-selected="true">Playoffs</button>
       <button role="tab" id="po-t-co" aria-selected="false">Consolation</button>
     </div>
-    <section class="panel" aria-labelledby="poBkTitle">
-      <div class="phd"><h3 id="poBkTitle"></h3><span id="poBkSub"></span></div>
-      <div class="desk" id="poDesk"></div>
-      <div class="mob">
-        <div class="mnav"><button id="poPrev" aria-label="Previous round">◀</button><div id="poLabel"></div><button id="poNext" aria-label="Next round">▶</button></div>
-        <div class="car" id="poCar"></div>
-        <div class="dots" id="poDots"></div>
-      </div>
-    </section>
+    <section class="panel bkp" id="poBk" aria-label="Bracket"></section>
     <section class="sec" aria-labelledby="poMuTitle">
       <div class="sec-head"><h3 id="poMuTitle"></h3><div class="seg" role="group" aria-label="Week" id="poWkSeg"></div></div>
       <p class="byes" id="poByes"></p>
@@ -108,7 +97,7 @@
     </section>
     <section class="sec" id="poResumes" aria-labelledby="poPsTitle">
       <div class="sec-head"><h3 id="poPsTitle">Postseason résumés</h3></div>
-      <div class="panel"><div class="tw"><table id="poPs"></table></div></div>
+      <div class="panel"><div class="tw"><table id="poPs" class="ps"></table></div></div>
       <p class="legend">This year's playoff teams, in seed order. Playoff record counts only championship-bracket games since 2019, the ones that can win you a title. 3rd-, 5th- and other placement games aren't included. Gold marks the best in this year's field.</p>
     </section>
   </section>
