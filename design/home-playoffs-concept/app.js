@@ -50,7 +50,7 @@
       <div class="eyebrow">${wkLabel}</div>
       ${poLive ? `<h1>The Playoffs Have Arrived</h1>
       <p>Glory is within reach! Check out the new Playoffs page to see how the final battle will be fought.</p>
-      <div class="ctas"><a class="btn" href="#playoffs">Playoff picture</a><a class="btn ghost" href="#records">Record books</a></div>`
+      <div class="ctas"><a class="btn" href="#playoffs">The Playoffs</a><a class="btn ghost" href="#records">Record books</a></div>`
       : `<h1>The Trojan War is Upon Us</h1>
       <p>The official hub of the Footballs &amp; Flagons Fantasy Football League. Standings, the playoff race, rivalries and every record since the league went to 12 teams.</p>
       <div class="ctas"><a class="btn" href="#season" data-tab="tab-po">Playoff picture</a><a class="btn ghost" href="#records">Record books</a></div>`}
