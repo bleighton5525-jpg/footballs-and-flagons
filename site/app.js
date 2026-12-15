@@ -39,15 +39,21 @@
   const teamOf = o => (S.find(r => r.owner === o) || {}).team || "";
 
   /* ---------- hero ---------- */
+  // playoffs mode: on once the regular season is complete in the data and the reveal time has passed
+  const poLive = !!D.playoffs && Date.now() >= Date.parse(CT.playoffsRevealAt || 0);
   const champ = R.champions[0];
   const champTitles = R.champions.filter(c => c.owner === champ.owner).map(c => c.y).sort();
-  const wkLabel = C ? `${C.year} Season · ${C.lastWeek ? "Through Week " + C.lastWeek : "Preseason"}` : `${D.completedThrough} Season complete`;
+  const wkLabel = poLive ? `${D.playoffs.year} Postseason · Weeks ${D.playoffs.weeks[0]}–${D.playoffs.weeks[2]}`
+    : C ? `${C.year} Season · ${C.lastWeek ? "Through Week " + C.lastWeek : "Preseason"}` : `${D.completedThrough} Season complete`;
   $("heroIn").innerHTML = `
     <div>
       <div class="eyebrow">${wkLabel}</div>
-      <h1>The Trojan War is Upon Us</h1>
+      ${poLive ? `<h1>The Playoffs Have Arrived</h1>
+      <p>Glory is within reach! Check out the new Playoffs page to see how the final battle will be fought.</p>
+      <div class="ctas"><a class="btn" href="#playoffs">Playoff picture</a><a class="btn ghost" href="#records">Record books</a></div>`
+      : `<h1>The Trojan War is Upon Us</h1>
       <p>The official hub of the Footballs &amp; Flagons Fantasy Football League. Standings, the playoff race, rivalries and every record since the league went to 12 teams.</p>
-      <div class="ctas"><a class="btn" href="#season" data-tab="tab-po">Playoff picture</a><a class="btn ghost" href="#records">Record books</a></div>
+      <div class="ctas"><a class="btn" href="#season" data-tab="tab-po">Playoff picture</a><a class="btn ghost" href="#records">Record books</a></div>`}
     </div>
     <div class="champ">
       <div class="yr">Reigning champion · ${champ.y}</div>
@@ -301,7 +307,7 @@
   /* ---------- playoffs ---------- */
   // Appears once the regular season is complete in the data AND the reveal time in content.json has passed.
   const PL = D.playoffs;
-  const poOpen = !!PL && Date.now() >= Date.parse(CT.playoffsRevealAt || 0);
+  const poOpen = poLive;
   let poTab = "po", poWk = null, poG = null;
   if (poOpen) {
     $("navPlayoffs").hidden = false;
@@ -421,8 +427,8 @@
       requestAnimationFrame(() => { car.scrollLeft = start * car.clientWidth; label(start); });
     }
     const side = (o, r) => { const t = PT[o]; return `<div class="side${r ? " r" : ""}">${crest(o)}<div><div class="n">${esc(o)}</div><div class="t">${esc(t.team)}</div><div class="rc">${t.w}–${t.l} · ${ord(t.seed)} seed</div></div></div>`; };
-    function mcard(g) {
-      if (!g.A || !g.B) return `<div class="mc" id="pm-${g.id}" style="border-top-color:#cfc8b8"><div class="mc-top">${esc(g.lbl)}<span>Week ${g.wk}</span></div>
+    function mcard(g, pre = "pm") {
+      if (!g.A || !g.B) return `<div class="mc" id="${pre}-${g.id}" style="border-top-color:#cfc8b8"><div class="mc-top">${esc(g.lbl)}<span>Week ${g.wk}</span></div>
         <p class="tbdcard">${esc(g.A || g.ta)} vs ${esc(g.B || g.tb)}. This matchup is set once Week ${g.wk - 1} is final.</p></div>`;
       const s = series(g.A, g.B), ca = O[g.A].color, cb = O[g.B].color;
       let mid, bar = "";
@@ -442,7 +448,7 @@
       const ser = s.n ? `<div class="tally" role="img" aria-label="Series ${s.w} to ${s.l}"><b style="color:${ca}">${s.w}</b><div class="tb"><i style="width:${s.w / (s.w + s.l || 1) * 100}%;background:${ca}"></i><i style="flex:1;background:${cb}"></i></div><b style="color:${cb}">${s.l}</b></div>
         <div class="facts"><span><em>Points</em>${f2(s.pa)}–${f2(s.pb)}</span><span><em>Postseason</em>${s.post}</span><span><em>Last</em>${esc(s.last)}</span></div>`
         : `<div class="facts" style="justify-content:flex-start"><span>First ever meeting</span></div><div></div>`;
-      return `<article class="mc" id="pm-${g.id}"><div class="mc-top">${esc(g.lbl)}<span>Week ${g.wk}${g.two ? " · combined over 2 weeks" : ""}</span></div>
+      return `<article class="mc" id="${pre}-${g.id}"><div class="mc-top">${esc(g.lbl)}<span>Week ${g.wk}${g.two ? " · combined over 2 weeks" : ""}</span></div>
         <div class="vs">${side(g.A)}<div class="mid">${mid}</div>${side(g.B, true)}</div>${bar}<div class="ser"><div class="lb">All-time series</div>${ser}</div></article>`;
     }
     function poCards() {
@@ -478,7 +484,7 @@
     $("po-t-po").onclick = () => { poTab = "po"; poWk = null; history.replaceState(null, "", "#playoffs"); poRender(); };
     $("po-t-co").onclick = () => { poTab = "co"; poWk = null; history.replaceState(null, "", "#consolation"); poRender(); };
     $("poWkSeg").onclick = e => { const b = e.target.closest("button"); if (b) { poWk = +b.dataset.w; poCards(); } };
-    document.querySelector(".po").addEventListener("click", e => {
+    document.querySelector('[data-view="playoffs"]').addEventListener("click", e => {
       const b = e.target.closest("button.g"); if (!b) return;
       poWk = +b.dataset.wk; poCards();
       const m = $("pm-" + b.dataset.id); if (!m) return;
@@ -487,6 +493,33 @@
     });
     addEventListener("resize", () => { const car = $("poCar"); if (car.clientWidth) car.scrollLeft = Math.round(car.scrollLeft / car.clientWidth) * car.clientWidth; });
     poResumes();
+
+    /* Home page, playoffs mode */
+    ["homeReg", "homeSideReg"].forEach(id => $(id).hidden = true);
+    ["homePo", "homeSidePo"].forEach(id => $(id).hidden = false);
+    const hG = resolve(PO), hC = resolve(CO), hw = curWeek(hG);
+    const roundName = { [W1]: "Quarterfinals", [W2]: "Semifinals", [W3]: "Championship" }[hw];
+    $("hpPoWk").textContent = `Week ${hw} · ${roundName}`;
+    $("hpByes").textContent = hw === W1 ? `On bye: ${seedOf(1)} (1st seed) and ${seedOf(2)} (2nd seed).` : "";
+    $("hpPo").innerHTML = PO.filter(g => g.wk === hw && ["q1", "q2", "s1", "s2", "f"].includes(g.id)).map(g => mcard(hG[g.id], "hp")).join("");
+    const cw = curWeek(hC);
+    $("hpCoWk").textContent = `Week ${cw} · ${["Round 1", "Round 2", "Final round"][PL.weeks.indexOf(cw)]}`;
+    $("hpCo").innerHTML = CO.filter(g => g.wk === cw).map(g => mcard(hC[g.id], "hc")).join("");
+    // regular season scoring champion, ranked against every season since 2019
+    const top = [...PL.teams].sort((a, b) => b.pf - a.pf)[0];
+    const seasonsPF = [{ owner: top.owner, y: PL.year, pf: top.pf, me: true }, ...PL.teams.filter(t => t !== top).map(t => ({ owner: t.owner, y: PL.year, pf: t.pf })),
+      ...Object.entries(D.seasons).flatMap(([y, s]) => s.teams.map(t => ({ owner: t.owner, y: +y, pf: t.pf })))].sort((a, b) => b.pf - a.pf);
+    const rank = seasonsPF.findIndex(x => x.me) + 1, prev = seasonsPF.find(x => !x.me);
+    const games = top.w + top.l + (top.t || 0);
+    $("hpScore").innerHTML = `<div class="hp-champ">${who(top.owner, top.team)}
+      <div class="big">${f2(top.pf)}<small>Points · ${top.w}–${top.l} · ${f1(top.pf / games)} per game</small></div>
+      <div><span class="rank">${rank === 1 ? "New league record" : `#${rank} all-time`}</span></div>
+      <p>${rank === 1 ? `The most regular season points since the league went to 12 teams, passing ${esc(prev.owner)}'s ${f2(prev.pf)} in ${prev.y}.`
+        : `${ord(rank)} highest regular season total of the ${seasonsPF.length} since 2019. The record is ${esc(seasonsPF[0].owner)}'s ${f2(seasonsPF[0].pf)} in ${seasonsPF[0].y}.`}</p></div>`;
+    // mini postseason résumés: this year's playoff teams only
+    const RS = PL.resumes.filter(p => PT[p.owner] && PT[p.owner].seed <= PL.fieldSize).sort((a, b) => PT[a.owner].seed - PT[b.owner].seed);
+    $("hpRes").innerHTML = `<thead><tr><th>Owner</th><th>Titles</th><th>Playoff record</th></tr></thead><tbody>${RS.map(p =>
+      `<tr><td>${who(p.owner, `${ord(PT[p.owner].seed)} seed`)}</td><td>${p.ch}</td><td>${p.w}–${p.l}</td></tr>`).join("")}</tbody>`;
   }
 
   /* ---------- routing ---------- */
