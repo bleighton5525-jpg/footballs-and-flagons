@@ -182,6 +182,10 @@
         [
           "chg",
           "\"League Record Books\" is now \"Record Books\" in the menu."
+        ],
+        [
+          "chg",
+          "Home page for the playoffs: \"The Playoffs Have Arrived\" banner, the playoff bracket, playoff résumés and consolation ladder, the regular season scoring champion and playoff rule reminders."
         ]
       ]
     },
