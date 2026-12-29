@@ -41,6 +41,8 @@
   /* ---------- hero ---------- */
   // playoffs mode: on once the regular season is complete in the data and the reveal time has passed
   const poLive = !!D.playoffs && Date.now() >= Date.parse(CT.playoffsRevealAt || 0);
+  // championship week: the semifinals are final
+  const champWeek = poLive && D.games.some(g => g[0] === D.playoffs.year && g[1] === D.playoffs.weeks[1] && g[2] === "P");
   const champ = R.champions[0];
   const champTitles = R.champions.filter(c => c.owner === champ.owner).map(c => c.y).sort();
   const wkLabel = poLive ? `${D.playoffs.year} Postseason · Weeks ${D.playoffs.weeks[0]}–${D.playoffs.weeks[2]}`
@@ -48,8 +50,8 @@
   $("heroIn").innerHTML = `
     <div>
       <div class="eyebrow">${wkLabel}</div>
-      ${poLive ? `<h1>The Playoffs Have Arrived</h1>
-      <p>Glory is within reach! Check out the new Playoffs page to see how the final battle will be fought.</p>
+      ${poLive ? `<h1>${champWeek ? "It's Championship Week." : "The Playoffs Have Arrived"}</h1>
+      <p>${champWeek ? "Who will take home glory?" : "Glory is within reach!"} Check out the new Playoffs page to see how the final battle will be fought.</p>
       <div class="ctas"><a class="btn" href="#playoffs">The Playoffs</a><a class="btn ghost" href="#records">Record books</a></div>`
       : `<h1>The Trojan War is Upon Us</h1>
       <p>The official hub of the Footballs &amp; Flagons Fantasy Football League. Standings, the playoff race, rivalries and every record since the league went to 12 teams.</p>
@@ -316,7 +318,13 @@
     const [W1, W2, W3] = PL.weeks;
     const seedOf = s => (PL.teams.find(t => t.seed === s) || {}).owner;
     const ord = n => n + ((n % 100 > 10 && n % 100 < 14) ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
-    const proj = (o, w) => (PL.proj[o] || {})[w];
+    // projected score in a game, including the home-team bonus (home per ESPN's schedule, or the better seed until it's posted)
+    const isHome = (g, o) => {
+      const home = (PL.home || {})[g.wk] || [];
+      if (home.includes(g.A) || home.includes(g.B)) return home.includes(o);
+      return PT[o].seed === Math.min(PT[g.A].seed, PT[g.B].seed);
+    };
+    const proj = (g, o) => { const p = (PL.proj[o] || {})[g.wk]; return p == null ? null : p + (isHome(g, o) ? PL.homeBonus || 0 : 0); };
     // bracket shapes match how ESPN ran this league's 2024 and 2025 postseasons
     const PO = [
       { id: "q1", wk: W1, lbl: "Quarterfinal · 3 vs 6", ref: "3 vs 6", a: { s: 3 }, b: { s: 6 } },
@@ -386,7 +394,7 @@
       if (!o) return `<div class="row tbd"><span class="sd"></span><span></span><span class="nm">${esc(ref)}</span><span></span></div>`;
       let pts = "";
       if (g.played) pts = `<span class="pts">${f1(g.combined ? g.combined[i] : i ? g.sb : g.sa)}</span>`;
-      else if (g.A && g.B && proj(o, g.wk) != null) pts = `<span class="pts p"><span class="pl">proj </span>${f1(proj(o, g.wk))}</span>`;
+      else if (g.A && g.B && proj(g, o) != null) pts = `<span class="pts p"><span class="pl">proj </span>${f1(proj(g, o))}</span>`;
       return `<div class="row${g.played ? (g.win === o ? " w" : " l") : ""}"><span class="sd">${PT[o].seed}</span>${crest(o)}<span class="nm">${esc(o)}</span>${pts}</div>`;
     };
     const bcard = (g, now) => `<button class="g${g.final ? " final" : ""}${!g.played && g.wk === now ? " now" : ""}" data-id="${g.id}" data-wk="${g.wk}">
@@ -439,7 +447,7 @@
         const [va, vb] = g.combined || [g.sa, g.sb];
         mid = `<div class="lb">${g.combined ? "Final · combined score" : "Final"}</div><div class="sc"><b class="${va < vb ? "lo" : ""}">${f1(va)}</b><span>VS</span><b class="${vb < va ? "lo" : ""}">${f1(vb)}</b></div>`;
       } else {
-        const pa = proj(g.A, g.wk), pb = proj(g.B, g.wk);
+        const pa = proj(g, g.A), pb = proj(g, g.B);
         if (pa == null || pb == null) mid = `<div class="lb">Week ${g.wk}</div><div class="sc">VS</div>`;
         else {
           const p = winChance(pa, pb), pc = Math.round(p * 100);

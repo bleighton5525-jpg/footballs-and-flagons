@@ -170,6 +170,20 @@
   "_siteUpdates": "Patch notes, newest first. Version = v[season].[week the update ships for]; add .1, .2 for same-week fixes; v[season].0 for offseason work. Nicknames are optional, for notable updates.",
   "siteUpdates": [
     {
+      "version": "v26.17",
+      "date": "2026-12-29",
+      "items": [
+        [
+          "chg",
+          "Playoff and consolation projections and win chances now include the 3-point home-team bonus ESPN adds in the postseason."
+        ],
+        [
+          "chg",
+          "Home page headline for the finals: \"It's Championship Week.\""
+        ]
+      ]
+    },
+    {
       "version": "v26.15",
       "name": "Olympus",
       "date": "2026-12-15",

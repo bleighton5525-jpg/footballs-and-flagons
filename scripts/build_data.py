@@ -70,6 +70,7 @@ def load_season(year):
         games.append(g)
     status = d["status"]
     return {"year": year, "teams": teams, "games": games, "regWeeks": reg_weeks,
+            "homeBonus": d["settings"]["scoringSettings"].get("playoffHomeTeamBonus") or 0,
             "currentWeek": status.get("currentMatchupPeriod"),
             "complete": not status.get("isActive", False) or status.get("currentMatchupPeriod", 0) > reg_weeks + 3}
 
@@ -466,6 +467,9 @@ def main():
                        "w": rec[t]["w"], "l": rec[t]["l"], "t": rec[t]["t"], "pf": rec[t]["pf"]}
                       for t, s in sorted(seeds.items(), key=lambda kv: kv[1])],
             "proj": {teams[t]["owner"]: {str(w): projected(t, w) for w in po_weeks} for t in teams},
+            # ESPN adds this to the home team's score in every postseason game; player projections don't include it
+            "homeBonus": cur["homeBonus"],
+            "home": {str(w): [g["a"] for g in cur["games"] if g["wk"] == w and g["bt"] is not None] for w in po_weeks},
             "resumes": [{"owner": a["owner"], "szn": a["szn"], "ch": a["ch"], "ca": a["ca"], "po": a["po"],
                          "w": bracket[a["owner"]][0], "l": bracket[a["owner"]][1],
                          "titles": sorted(r["y"] for r in rec_champ if r["owner"] == a["owner"])}
