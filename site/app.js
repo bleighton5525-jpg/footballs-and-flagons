@@ -526,6 +526,10 @@
     resumes($("hpRes"));
     // championship banner, in the Matchup of the Week spot, once both finalists are known
     const F = hG.f;
+    if (F.played) {  // the title game is final: congratulate the champion in the main banner
+      document.querySelector("#hero h1").textContent = `Congrats to our champion, ${F.win}`;
+      document.querySelector("#hero h1 + p").textContent = `Thanks for a great season! Already looking forward to ${PL.year + 1}`;
+    }
     if (F.A && F.B) {
       champBanner = true;
       const sr = series(F.A, F.B), ca = O[F.A].color, cb = O[F.B].color, fa = first(F.A), fb = first(F.B);
