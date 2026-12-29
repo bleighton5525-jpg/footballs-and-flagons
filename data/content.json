@@ -170,6 +170,20 @@
   "_siteUpdates": "Patch notes, newest first. Version = v[season].[week the update ships for]; add .1, .2 for same-week fixes; v[season].0 for offseason work. Nicknames are optional, for notable updates.",
   "siteUpdates": [
     {
+      "version": "v26.17.1",
+      "date": "2026-12-29",
+      "items": [
+        [
+          "add",
+          "Championship banner on the Home page: projected scores, win chance and the all-time series for the title game."
+        ],
+        [
+          "chg",
+          "Two-game postseason rematches now show the chance of winning the series, counting the lead from the first game."
+        ]
+      ]
+    },
+    {
       "version": "v26.17",
       "date": "2026-12-29",
       "items": [

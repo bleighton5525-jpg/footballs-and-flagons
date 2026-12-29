@@ -310,7 +310,7 @@
   // Appears once the regular season is complete in the data AND the reveal time in content.json has passed.
   const PL = D.playoffs;
   const poOpen = poLive;
-  let poTab = "po", poWk = null, poG = null, poJump = null;
+  let poTab = "po", poWk = null, poG = null, poJump = null, champBanner = false;
   if (poOpen) {
     $("navPlayoffs").hidden = false;
     const rb = [...$("nav").querySelectorAll("a")].find(a => a.hash === "#records"); if (rb) rb.textContent = "Record Books";
@@ -358,12 +358,14 @@
       const tbd = r => `${r.w ? "Winner" : "Loser"} of ${out[r.w || r.l].ref}`;
       for (const g of games) {
         const A = who(g.a), B = who(g.b), o = out[g.id] = { ...g, A, B, ref: g.ref || g.lbl, ta: A ? null : tbd(g.a), tb: B ? null : tbd(g.b) };
-        const r = A && B && result(A, B, g.wk);
-        if (!r) continue;
-        o.played = true; [o.sa, o.sb] = r;
+        if (!A || !B) continue;
         // rematch rule: a pair that already met this postseason is decided on combined score
         const before = Object.values(out).filter(z => z !== o && z.played && z.wk < g.wk && ((z.A === A && z.B === B) || (z.A === B && z.B === A)));
-        if (before.length) o.combined = [o.sa, o.sb].map((v, i) => v + before.reduce((s, z) => s + ((z.A === A) === (i === 0) ? z.sa : z.sb), 0));
+        if (before.length) o.carry = [0, 1].map(i => before.reduce((s, z) => s + ((z.A === A) === (i === 0) ? z.sa : z.sb), 0));
+        const r = result(A, B, g.wk);
+        if (!r) continue;
+        o.played = true; [o.sa, o.sb] = r;
+        if (o.carry) o.combined = [o.sa + o.carry[0], o.sb + o.carry[1]];
         const [ta, tb] = o.combined || [o.sa, o.sb];
         o.win = ta >= tb ? A : B; o.lose = o.win === A ? B : A;
       }
@@ -450,10 +452,12 @@
         const pa = proj(g, g.A), pb = proj(g, g.B);
         if (pa == null || pb == null) mid = `<div class="lb">Week ${g.wk}</div><div class="sc">VS</div>`;
         else {
-          const p = winChance(pa, pb), pc = Math.round(p * 100);
-          mid = `<div class="lb">Projected score</div><div class="sc">${f1(pa)}<span>VS</span>${f1(pb)}</div>`;
-          bar = `<div class="edge" role="img" aria-label="Projected win chance ${esc(first(g.A))} ${pc}%"><i style="width:${p * 100}%;background:${ca}"></i><i style="flex:1;background:${cb}"></i></div>
-            <div class="el"><span>${esc(first(g.A))} ${pc}%</span><span>Projected win chance</span><span>${100 - pc}% ${esc(first(g.B))}</span></div>`;
+          // in a rematch, the lead from the first meeting counts: this is the chance of winning on combined score
+          const [ca0, cb0] = g.carry || [0, 0], lead = ca0 - cb0, what = g.carry ? "Projected series win chance" : "Projected win chance";
+          const p = winChance(pa + ca0, pb + cb0), pc = Math.round(p * 100);
+          mid = `<div class="lb">Projected score</div><div class="sc">${f1(pa)}<span>VS</span>${f1(pb)}</div>${g.carry && lead ? `<div class="lb">${esc(first(lead > 0 ? g.A : g.B))} leads by ${f2(Math.abs(lead))}</div>` : ""}`;
+          bar = `<div class="edge" role="img" aria-label="${what} ${esc(first(g.A))} ${pc}%"><i style="width:${p * 100}%;background:${ca}"></i><i style="flex:1;background:${cb}"></i></div>
+            <div class="el"><span>${esc(first(g.A))} ${pc}%</span><span>${what}</span><span>${100 - pc}% ${esc(first(g.B))}</span></div>`;
         }
       }
       const ser = s.n ? `<div class="tally" role="img" aria-label="Series ${s.w} to ${s.l}"><b style="color:${ca}">${s.w}</b><div class="tb"><i style="width:${s.w / (s.w + s.l || 1) * 100}%;background:${ca}"></i><i style="flex:1;background:${cb}"></i></div><b style="color:${cb}">${s.l}</b></div>
@@ -520,6 +524,25 @@
     bracket($("hpBkPo"), "po", hG, curWeek(hG));
     bracket($("hpBkCo"), "co", hC, curWeek(hC));
     resumes($("hpRes"));
+    // championship banner, in the Matchup of the Week spot, once both finalists are known
+    const F = hG.f;
+    if (F.A && F.B) {
+      champBanner = true;
+      const sr = series(F.A, F.B), ca = O[F.A].color, cb = O[F.B].color, fa = first(F.A), fb = first(F.B);
+      const sa = F.played ? F.sa : proj(F, F.A), sb = F.played ? F.sb : proj(F, F.B), known = sa != null && sb != null;
+      const pc = known && !F.played ? Math.round(winChance(sa, sb) * 100) : null, margin = sr.n ? (sr.pa - sr.pb) / sr.n : 0;
+      const bs = (o, r) => `<div class="side${r ? " r" : ""}">${crest(o)}<div class="who"><div class="nm">${esc(o)}</div><div class="tmn">${esc(PT[o].team)}</div>
+        <div class="rec">${rec(PT[o])} · Seed ${PT[o].seed} · ${esc(PT[o].div)}</div></div></div>`;
+      $("motw").innerHTML = `<div class="in">
+        <div class="top"><div class="eyebrow" id="motw-lbl">Championship · Week ${W3}</div>
+          <div class="why">${F.played ? `<b>${esc(F.win)}</b> wins the ${PL.year} title` : `For the <b>${PL.year}</b> title`}</div></div>
+        <div class="vs">${bs(F.A)}<div class="proj"><div class="lbl">${F.played ? "Final" : "Projected score"}</div><div class="sc">${known ? `${f1(sa)}<span>VS</span>${f1(sb)}` : "—"}</div></div>${bs(F.B, true)}</div>
+        ${pc != null ? `<div class="edge" role="img" aria-label="Projected win chance: ${esc(fa)} ${pc}%, ${esc(fb)} ${100 - pc}%"><i style="width:${pc}%;background:${ca}"></i><i style="flex:1;background:${cb}"></i></div>
+        <div class="edge-lbl"><span>${esc(fa)} ${pc}%</span><span>Projected win chance</span><span>${100 - pc}% ${esc(fb)}</span></div>` : ""}
+        <div class="series"><div class="lbl">All-time series</div>${sr.n ? `<div class="tally" role="img" aria-label="${esc(fa)} ${sr.w}, ${esc(fb)} ${sr.l}"><span class="n" style="color:${ca}">${sr.w}</span><div class="tbar"><i style="width:${sr.w / (sr.w + sr.l || 1) * 100}%;background:${ca}"></i><i style="flex:1;background:${cb}"></i></div><span class="n" style="color:${cb}">${sr.l}</span></div>
+          <div class="facts"><span><em>Points</em>${f2(sr.pa)}–${f2(sr.pb)}</span><span><em>Avg margin</em>${esc(margin >= 0 ? fa : fb)} +${f2(Math.abs(margin))}</span><span><em>Postseason</em>${sr.post}</span><span><em>Last</em>${esc(sr.last)}</span></div>`
+          : `<div class="facts" style="justify-content:flex-start"><span>First ever meeting</span></div><div></div>`}</div></div>`;
+    }
     // regular season scoring champion, ranked against every season since 2019
     const top = [...PL.teams].sort((a, b) => b.pf - a.pf)[0];
     const seasonsPF = [{ owner: top.owner, y: PL.year, pf: top.pf, me: true }, ...PL.teams.filter(t => t !== top).map(t => ({ owner: t.owner, y: PL.year, pf: t.pf })),
@@ -544,7 +567,7 @@
     const v = views.some(x => x.dataset.view === id) ? id : "home";
     if (v === "playoffs") poRender();
     views.forEach(x => x.hidden = x.dataset.view !== v); links.forEach(l => l.toggleAttribute("aria-current", l.hash === "#" + v));
-    $("hero").hidden = v !== "home"; $("motw").hidden = v !== "home" || !M; $("nav").classList.remove("open"); $("menuBtn").setAttribute("aria-expanded", "false"); window.scrollTo(0, 0);
+    $("hero").hidden = v !== "home"; $("motw").hidden = v !== "home" || !(M || champBanner); $("nav").classList.remove("open"); $("menuBtn").setAttribute("aria-expanded", "false"); window.scrollTo(0, 0);
     if (v === "playoffs" && poJump) { const j = poJump; poJump = null; setTimeout(() => jumpToCard(j, false), 0); }
   }
   addEventListener("hashchange", go); go();

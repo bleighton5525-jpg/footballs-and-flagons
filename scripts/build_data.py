@@ -280,7 +280,9 @@ def main():
     # every earlier season is finished; the latest one is finished once its championship game is decided
     title_done = any(g["tier"] == "WINNERS_BRACKET" and g["winner"] and g["wk"] == max(x["wk"] for x in cur["games"])
                      for g in cur["games"])
-    completed = [y for y in years if y < current or title_done]
+    # ESPN can post the title score before its final placements; hold the season open until those are in
+    ranked = sorted(t["espnRank"] for t in cur["teams"].values()) == list(range(1, len(cur["teams"]) + 1))
+    completed = [y for y in years if y < current or (title_done and ranked)]
 
     # ----- owners -----
     first_seen, last_team = {}, {}
@@ -383,7 +385,7 @@ def main():
 
     # ----- current season -----
     cs = None
-    if current not in completed:
+    if cur["teams"]:  # kept after the season ends, so Season and Power Rankings show the final standings
         rec = reg_records(cur)
         done_weeks = sorted({g["wk"] for g in cur["games"] if g["tier"] == "NONE" and g["done"]})
         last_week = done_weeks[-1] if done_weeks else 0

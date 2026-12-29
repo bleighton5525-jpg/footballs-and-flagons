@@ -264,7 +264,10 @@ footer .in{max-width:1180px;margin:0 auto;padding:24px 16px;display:flex;justify
   .motw .proj{grid-column:1/-1;order:3}
   .motw .side,.motw .side.r{gap:10px}
   .motw .crest{width:36px;height:36px;font-size:12px}
-  .motw .nm{font-size:16px}
+  .motw .vs{column-gap:10px}
+  .motw .side,.motw .side.r{gap:8px}
+  .motw .nm{font-size:14.5px}
+  .motw .rec{white-space:normal;line-height:1.35}
   .motw .facts{display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
   .motw .facts span{display:contents}
   .motw .facts em{margin:0}
